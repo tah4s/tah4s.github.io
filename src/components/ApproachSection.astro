@@ -1,0 +1,30 @@
+---
+import { PORTFOLIO_DATA, type Lang } from "../data/portfolio";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = PORTFOLIO_DATA[lang];
+---
+
+<section class="section page-section">
+  <div class="container">
+    <div class="section-head">
+      <h1 class="section-title">
+        {dict.about.titleStart} <em>{dict.about.titleItalic}</em>
+      </h1>
+      <p class="section-intro">{dict.about.intro}</p>
+    </div>
+
+    <div class="pillars-grid">
+      {dict.about.pillars.map((pillar) => (
+        <article class="pillar-card">
+          <h2 class="pillar-title">{pillar.title}</h2>
+          <p class="pillar-desc">{pillar.desc}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

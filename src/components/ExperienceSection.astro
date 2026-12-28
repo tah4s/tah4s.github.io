@@ -1,0 +1,74 @@
+---
+import { PORTFOLIO_DATA, type Lang } from "../data/portfolio";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = PORTFOLIO_DATA[lang];
+---
+
+<section class="section page-section">
+  <div class="container">
+    <div class="section-head">
+      <h1 class="section-title">
+        {dict.experience.titleStart} <em>{dict.experience.titleItalic}</em>
+      </h1>
+    </div>
+
+    <div class="timeline-layout">
+      <div class="timeline-column">
+        <h2 class="column-heading">{dict.experience.workTitle}</h2>
+        <div class="timeline-list">
+          {dict.experience.work.map((job) => (
+            <article class="timeline-item">
+              {job.summary ? (
+                <>
+                  <div class="timeline-item__head">
+                    <h3 class="timeline-role">{job.org}</h3>
+                    <div class="timeline-meta-right">
+                      <span class="timeline-role-sub">{job.role}</span>
+                      <span class="timeline-period">{job.period}</span>
+                    </div>
+                  </div>
+                  <p class="timeline-summary">{job.summary}</p>
+                  {job.stack && job.stack.length > 0 && (
+                    <p class="timeline-stack-line">{job.stack.join(" · ")}</p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <span class="timeline-period">{job.period}</span>
+                  <h3 class="timeline-role">{job.role}</h3>
+                  <p class="timeline-org">{job.org}</p>
+                  {job.bullets && (
+                    <ul class="timeline-bullets">
+                      {job.bullets.map((b) => (
+                        <li>{b}</li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="timeline-column">
+        <h2 class="column-heading">{dict.experience.eduTitle}</h2>
+        <div class="timeline-list">
+          {dict.experience.education.map((edu) => (
+            <article class="timeline-item">
+              <span class="timeline-period">{edu.period}</span>
+              <h3 class="timeline-role">{edu.degree}</h3>
+              <p class="timeline-org">{edu.school}</p>
+              <p class="timeline-note">{edu.note}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,145 @@
+---
+import { PORTFOLIO_CONFIG, PORTFOLIO_DATA, type Lang } from "../data/portfolio";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = PORTFOLIO_DATA[lang];
+const cfg = PORTFOLIO_CONFIG;
+
+const githubDisplay = cfg.links.github.replace(/^https?:\/\/(www\.)?/, "");
+const linkedinDisplay = cfg.links.linkedin.replace(/^https?:\/\/(www\.)?/, "");
+---
+
+<section class="about-monograph">
+  <!-- 1. İLETİŞİM -->
+  <div class="about-block">
+    <h2 class="about-kicker">{dict.aboutme.contactHeading}</h2>
+
+    <div class="about-contact-block">
+      <div class="about-contact-row">
+        <span class="about-contact-key">GitHub</span>
+        <span class="about-contact-arrow" aria-hidden="true">
+          <svg viewBox="0 0 28 10" width="28" height="10" fill="none">
+            <line x1="0" y1="5" x2="26" y2="5" stroke="currentColor" stroke-width="1.2" />
+            <polyline points="21.5,1.8 26,5 21.5,8.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <a href={cfg.links.github} target="_blank" rel="noreferrer" class="about-contact-link">
+          {githubDisplay}
+        </a>
+      </div>
+
+      <div class="about-contact-row">
+        <span class="about-contact-key">LinkedIn</span>
+        <span class="about-contact-arrow" aria-hidden="true">
+          <svg viewBox="0 0 28 10" width="28" height="10" fill="none">
+            <line x1="0" y1="5" x2="26" y2="5" stroke="currentColor" stroke-width="1.2" />
+            <polyline points="21.5,1.8 26,5 21.5,8.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <a href={cfg.links.linkedin} target="_blank" rel="noreferrer" class="about-contact-link">
+          {linkedinDisplay}
+        </a>
+      </div>
+
+      <div class="about-contact-row">
+        <span class="about-contact-key">{dict.contact.emailLabel}</span>
+        <span class="about-contact-arrow" aria-hidden="true">
+          <svg viewBox="0 0 28 10" width="28" height="10" fill="none">
+            <line x1="0" y1="5" x2="26" y2="5" stroke="currentColor" stroke-width="1.2" />
+            <polyline points="21.5,1.8 26,5 21.5,8.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <button type="button" class="about-contact-link" id="about-copy-email">
+          {cfg.email}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. KISACA BEN VE ODAKLANDIĞIM ALANLAR -->
+  <div class="about-block">
+    <h1 class="editorial-title">
+      {dict.aboutme.titleStart} <em>{dict.aboutme.titleItalic}</em>
+    </h1>
+    <div class="about-prose">
+      {dict.aboutme.paragraphs.map((p) => (
+        <p>{p}</p>
+      ))}
+    </div>
+  </div>
+
+  <!-- 3. EĞİTİM -->
+  <div class="about-block">
+    <h2 class="about-kicker">{dict.aboutme.eduHeading}</h2>
+    <div class="about-edu-list">
+      {dict.aboutme.education.map((edu) => (
+        <article class="about-edu-item">
+          <div class="about-edu-head">
+            <h3 class="about-edu-school">{edu.school}</h3>
+            <div class="about-edu-right">
+              <span class="about-edu-degree">{edu.degree}</span>
+              <span class="about-edu-period">{edu.period}</span>
+            </div>
+          </div>
+          {edu.courses && <p class="about-edu-courses">{edu.courses}</p>}
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <!-- 4. DİLLER -->
+  <div class="about-block">
+    <h2 class="about-kicker">{dict.aboutme.langHeading}</h2>
+    <div class="about-lang-list">
+      {dict.aboutme.languages.map((item) => (
+        <div class="about-lang-row">
+          <span class="about-lang-name">{item.name}</span>
+          <span class="about-lang-dash" aria-hidden="true">—</span>
+          <span class="about-lang-level">{item.level}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script
+  id="about-contact-data"
+  type="application/json"
+  set:html={JSON.stringify({
+    email: cfg.email,
+    toastCopied: dict.toast.emailCopied
+  })}
+/>
+
+<script>
+  function initAboutCopy() {
+    const dataEl = document.getElementById("about-contact-data");
+    const btn = document.getElementById("about-copy-email");
+    if (!dataEl?.textContent || !btn) return;
+    const cfg = JSON.parse(dataEl.textContent) as { email: string; toastCopied: string };
+
+    btn.onclick = async () => {
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(cfg.email);
+          const toast = document.getElementById("toast");
+          if (toast) {
+            toast.textContent = cfg.toastCopied;
+            toast.classList.add("is-visible");
+            window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
+          }
+        } else {
+          window.location.href = `mailto:${cfg.email}`;
+        }
+      } catch {
+        window.location.href = `mailto:${cfg.email}`;
+      }
+    };
+  }
+
+  document.addEventListener("astro:page-load", initAboutCopy);
+</script>

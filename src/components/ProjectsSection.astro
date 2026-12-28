@@ -1,0 +1,242 @@
+---
+import { PORTFOLIO_DATA, type Lang } from "../data/portfolio";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = PORTFOLIO_DATA[lang];
+---
+
+<section class="section page-section">
+  <div class="container">
+    <div class="section-head">
+      <h1 class="section-title">
+        {dict.projects.titleStart} <em>{dict.projects.titleItalic}</em>
+      </h1>
+      <p class="section-intro">{dict.projects.subtitle}</p>
+    </div>
+
+    <div class="projects-grid">
+      {dict.projects.items.map((project) => (
+        <article class={project.featured ? "project-card project-card--featured" : "project-card"}>
+          <div>
+            <div class="project-top-row">
+              <span class="project-tag">{project.tag}</span>
+              <span class="project-year">{project.year}</span>
+            </div>
+
+            <h2 class="project-title">{project.title}</h2>
+            <p class="project-italic">{project.italicSubtitle}</p>
+            <p class="project-summary">{project.summary}</p>
+
+            <div class="project-metrics">
+              {project.metrics.map((m) => (
+                <div class="metric-box">
+                  <span class="metric-box__val">{m.value}</span>
+                  <span class="metric-box__label">{m.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div class="tag-list">
+              {project.stack.map((tech) => (
+                <span class="tag">{tech}</span>
+              ))}
+            </div>
+
+            <button type="button" class="project-cta" data-project-open={project.id}>
+              {dict.projects.viewDetails} →
+            </button>
+          </div>
+
+          {project.featured && (
+            <div class="featured-pipeline-box">
+              <div class="featured-pipeline-box__head">
+                <span>
+                  {dict.projects.modal.pipeline.toLocaleUpperCase(lang === "tr" ? "tr-TR" : "en-US")}
+                </span>
+                <span>01 → 0{project.pipeline.length}</span>
+              </div>
+              <div class="pipeline-steps">
+                {project.pipeline.map((step, idx) => (
+                  <div class="pipeline-step">
+                    <span class="pipeline-step__num">0{idx + 1}</span>
+                    <span class="pipeline-step__text">{step}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <div>
+        <span class="modal-tag" id="modal-tag"></span>
+        <h3 class="modal-title" id="modal-title"></h3>
+        <p class="modal-italic" id="modal-italic"></p>
+      </div>
+      <button type="button" class="modal-close" id="modal-close" aria-label={dict.projects.modal.close}>
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-metrics" id="modal-metrics"></div>
+
+      <div class="modal-block">
+        <h4 class="modal-heading">{dict.projects.modal.overview}</h4>
+        <p class="modal-text" id="modal-summary"></p>
+      </div>
+
+      <div class="modal-block">
+        <h4 class="modal-heading">{dict.projects.modal.pipeline}</h4>
+        <div class="pipeline-track" id="modal-pipeline"></div>
+      </div>
+
+      <div class="modal-block">
+        <h4 class="modal-heading">{dict.projects.modal.highlights}</h4>
+        <ul class="modal-list" id="modal-highlights"></ul>
+      </div>
+
+      <div class="modal-block">
+        <h4 class="modal-heading">{dict.projects.modal.stack}</h4>
+        <div class="tag-list" id="modal-stack"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script
+  id="projects-runtime-data"
+  type="application/json"
+  set:html={JSON.stringify(dict.projects.items)}
+/>
+
+<script>
+  interface RuntimeProject {
+    id: string;
+    tag: string;
+    year: string;
+    title: string;
+    italicSubtitle: string;
+    summary: string;
+    metrics: { value: string; label: string }[];
+    pipeline: string[];
+    stack: string[];
+    highlights: string[];
+  }
+
+  function initProjectsModal() {
+    const dataEl = document.getElementById("projects-runtime-data");
+    const modal = document.getElementById("project-modal");
+    const modalClose = document.getElementById("modal-close");
+    if (!dataEl?.textContent || !modal) return;
+
+    const projects = JSON.parse(dataEl.textContent) as RuntimeProject[];
+
+    const openModal = (id: string) => {
+      const project = projects.find((p) => p.id === id);
+      if (!project) return;
+
+      const setText = (elId: string, val: string) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = val;
+      };
+
+      setText("modal-tag", `${project.tag} · ${project.year}`);
+      setText("modal-title", project.title);
+      setText("modal-italic", project.italicSubtitle);
+      setText("modal-summary", project.summary);
+
+      const metricsWrap = document.getElementById("modal-metrics");
+      if (metricsWrap) {
+        metricsWrap.innerHTML = "";
+        project.metrics.forEach((m) => {
+          const box = document.createElement("div");
+          box.className = "metric-box";
+          const v = document.createElement("span");
+          v.className = "metric-box__val";
+          v.textContent = m.value;
+          const l = document.createElement("span");
+          l.className = "metric-box__label";
+          l.textContent = m.label;
+          box.append(v, l);
+          metricsWrap.appendChild(box);
+        });
+      }
+
+      const pipeWrap = document.getElementById("modal-pipeline");
+      if (pipeWrap) {
+        pipeWrap.innerHTML = "";
+        project.pipeline.forEach((step, idx) => {
+          const node = document.createElement("span");
+          node.className = "pipeline-node";
+          node.textContent = step;
+          pipeWrap.appendChild(node);
+          if (idx < project.pipeline.length - 1) {
+            const arrow = document.createElement("span");
+            arrow.className = "pipeline-arrow";
+            arrow.textContent = "→";
+            pipeWrap.appendChild(arrow);
+          }
+        });
+      }
+
+      const listWrap = document.getElementById("modal-highlights");
+      if (listWrap) {
+        listWrap.innerHTML = "";
+        project.highlights.forEach((h) => {
+          const li = document.createElement("li");
+          li.textContent = h;
+          listWrap.appendChild(li);
+        });
+      }
+
+      const stackWrap = document.getElementById("modal-stack");
+      if (stackWrap) {
+        stackWrap.innerHTML = "";
+        project.stack.forEach((tech) => {
+          const t = document.createElement("span");
+          t.className = "tag";
+          t.textContent = tech;
+          stackWrap.appendChild(t);
+        });
+      }
+
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      modalClose?.focus();
+    };
+
+    const closeModal = () => {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = "";
+    };
+
+    document.querySelectorAll<HTMLButtonElement>("[data-project-open]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-project-open");
+        if (id) openModal(id);
+      };
+    });
+
+    if (modalClose) modalClose.onclick = closeModal;
+    modal.onclick = (e) => {
+      if (e.target === modal) closeModal();
+    };
+    window.onkeydown = (e) => {
+      if (e.key === "Escape") closeModal();
+    };
+  }
+
+  document.addEventListener("astro:page-load", initProjectsModal);
+</script>

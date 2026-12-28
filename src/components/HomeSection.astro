@@ -1,0 +1,31 @@
+---
+import { PORTFOLIO_DATA, type Lang } from "../data/portfolio";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = PORTFOLIO_DATA[lang];
+
+const cmdHint =
+  lang === "tr"
+    ? { prefix: "Komut paletini açmak için", or: "veya" }
+    : { prefix: "Press", or: "or", suffix: "to open command palette" };
+---
+
+<section class="soft-home">
+  <h1 class="soft-lead">
+    {dict.hero.titleStart} <em>{dict.hero.titleItalic}</em> {dict.hero.titleEnd}
+  </h1>
+
+  <div class="soft-cmd-wrap">
+    <button type="button" class="cmd-trigger" data-open-cmd>
+      <span>{cmdHint.prefix}</span>
+      <kbd>⌘K</kbd>
+      <span>{cmdHint.or}</span>
+      <kbd>Ctrl+K</kbd>
+      {cmdHint.suffix && <span>{cmdHint.suffix}</span>}
+    </button>
+  </div>
+</section>

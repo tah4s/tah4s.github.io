@@ -1,0 +1,335 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  PORTFOLIO_CONFIG,
+  PORTFOLIO_DATA,
+  ROUTES,
+  type Lang,
+  type SectionKey
+} from "../data/portfolio";
+
+interface Props {
+  lang: Lang;
+  section: SectionKey;
+}
+
+const { lang, section } = Astro.props;
+const dict = PORTFOLIO_DATA[lang];
+const cfg = PORTFOLIO_CONFIG;
+const routes = ROUTES[lang];
+const currentYear = new Date().getFullYear();
+
+const navItems: { key: SectionKey; label: string; href: string }[] = [
+  { key: "home", label: dict.nav.home, href: routes.home },
+  { key: "about", label: dict.nav.about, href: routes.about },
+  { key: "projects", label: dict.nav.projects, href: routes.projects },
+  { key: "experience", label: dict.nav.experience, href: routes.experience },
+  { key: "skills", label: dict.nav.skills, href: routes.skills },
+  { key: "aboutme", label: dict.nav.aboutme, href: routes.aboutme }
+];
+
+const pageTitle = "Taha Yusuf Sarıbaş - Developer";
+
+const roleSubtitle =
+  lang === "tr"
+    ? "YAZILIM MÜHENDİSİ · VERİ BİLİMİ"
+    : "SOFTWARE ENGINEER · DATA SCIENCE";
+
+const cmdStrings =
+  lang === "tr"
+    ? {
+        placeholder: "Sayfa veya işlem ara...",
+        pagesGroup: "Sayfalar",
+        actionsGroup: "Hızlı İşlemler",
+        copyEmail: "E-posta adresini kopyala",
+        switchLang: "İngilizceye geç (EN)",
+        github: "GitHub profilini aç",
+        linkedin: "LinkedIn profilini aç",
+        empty: "Eşleşen sonuç bulunamadı.",
+        escHint: "ESC kapat"
+      }
+    : {
+        placeholder: "Search pages or actions...",
+        pagesGroup: "Pages",
+        actionsGroup: "Quick Actions",
+        copyEmail: "Copy email address",
+        switchLang: "Switch to Turkish (TR)",
+        github: "Open GitHub profile",
+        linkedin: "Open LinkedIn profile",
+        empty: "No matching results.",
+        escHint: "ESC to close"
+      };
+---
+
+<BaseLayout lang={lang} title={pageTitle} description={dict.meta.description}>
+  <div class="page-frame">
+    <!-- Ultra-minimal top bar -->
+    <header class="top-bar">
+      <div class="top-bar__inner">
+        <a href={routes.home} class="top-handle">taha yusuf <em>sarıbaş</em></a>
+
+        <div class="top-lang" role="group" aria-label="Language switch">
+          <a href={ROUTES.en[section]} class={`top-lang__link ${lang === "en" ? "is-active" : ""}`}>EN</a>
+          <span class="top-lang__sep" aria-hidden="true">/</span>
+          <a href={ROUTES.tr[section]} class={`top-lang__link ${lang === "tr" ? "is-active" : ""}`}>TR</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="editorial-shell">
+      <!-- Calm identity & inline dot-separated nav (inspired by minimal monograph layout) -->
+      <div class="identity-header">
+        <p class="identity-name">TAHA YUSUF SARIBAŞ</p>
+        <p class="identity-role">{roleSubtitle}</p>
+
+        <nav class="dot-nav" aria-label="Primary Navigation">
+          {navItems.map((item, idx) => (
+            <>
+              <a
+                href={item.href}
+                class={`dot-nav__link ${item.key === section ? "is-active" : ""}`}
+                aria-current={item.key === section ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+              {idx < navItems.length - 1 && (
+                <span class="dot-nav__sep" aria-hidden="true">·</span>
+              )}
+            </>
+          ))}
+        </nav>
+      </div>
+
+      <main class="page-main">
+        <slot />
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-brand">Taha Yusuf <em>Sarıbaş</em> · {currentYear}</p>
+        <button type="button" class="footer-cmd-btn" data-open-cmd>
+          <span>Ctrl+K</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Minimal Command Palette (⌘K / Ctrl+K) -->
+  <div class="cmd-backdrop" id="cmd-palette" hidden role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-box">
+      <div class="cmd-input-row">
+        <span class="cmd-prompt" aria-hidden="true">&gt;</span>
+        <input
+          type="text"
+          id="cmd-input"
+          class="cmd-input"
+          placeholder={cmdStrings.placeholder}
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="cmd-esc">{cmdStrings.escHint}</span>
+      </div>
+
+      <div class="cmd-list" id="cmd-list">
+        <div class="cmd-group-label" data-cmd-group="pages">{cmdStrings.pagesGroup}</div>
+        {navItems.map((item) => (
+          <a href={item.href} class="cmd-item" data-cmd-item data-search={item.label.toLowerCase()}>
+            <span>{item.label}</span>
+            <span class="cmd-item__meta">{item.href}</span>
+          </a>
+        ))}
+
+        <div class="cmd-group-label" data-cmd-group="actions">{cmdStrings.actionsGroup}</div>
+        <button
+          type="button"
+          class="cmd-item"
+          data-cmd-item
+          data-cmd-action="copy-email"
+          data-search={`${cmdStrings.copyEmail.toLowerCase()} email mail ${cfg.email}`}
+        >
+          <span>{cmdStrings.copyEmail}</span>
+          <span class="cmd-item__meta">{cfg.email}</span>
+        </button>
+        <a
+          href={lang === "tr" ? ROUTES.en[section] : ROUTES.tr[section]}
+          class="cmd-item"
+          data-cmd-item
+          data-search={`${cmdStrings.switchLang.toLowerCase()} dil language tr en`}
+        >
+          <span>{cmdStrings.switchLang}</span>
+          <span class="cmd-item__meta">{lang === "tr" ? "EN" : "TR"}</span>
+        </a>
+        <a
+          href={cfg.links.github}
+          target="_blank"
+          rel="noreferrer"
+          class="cmd-item"
+          data-cmd-item
+          data-search="github code repo"
+        >
+          <span>{cmdStrings.github}</span>
+          <span class="cmd-item__meta">↗</span>
+        </a>
+        <a
+          href={cfg.links.linkedin}
+          target="_blank"
+          rel="noreferrer"
+          class="cmd-item"
+          data-cmd-item
+          data-search="linkedin profile"
+        >
+          <span>{cmdStrings.linkedin}</span>
+          <span class="cmd-item__meta">↗</span>
+        </a>
+        <p class="cmd-empty" id="cmd-empty" hidden>{cmdStrings.empty}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script
+    id="shell-runtime-data"
+    type="application/json"
+    set:html={JSON.stringify({
+      email: cfg.email,
+      toastCopied: dict.toast.emailCopied
+    })}
+  />
+
+  <script>
+    let cmdKeyListenerBound = false;
+
+    function initCommandPalette() {
+      const backdrop = document.getElementById("cmd-palette");
+      const input = document.getElementById("cmd-input") as HTMLInputElement | null;
+      const emptyEl = document.getElementById("cmd-empty");
+      const dataEl = document.getElementById("shell-runtime-data");
+      const cfg = dataEl?.textContent
+        ? (JSON.parse(dataEl.textContent) as { email: string; toastCopied: string })
+        : { email: "tahayusufsaribas@gmail.com", toastCopied: "Copied." };
+
+      const getItems = () =>
+        Array.from(document.querySelectorAll<HTMLElement>("[data-cmd-item]"));
+
+      let activeIdx = 0;
+
+      const updateHighlight = () => {
+        const visible = getItems().filter((el) => !el.hidden);
+        visible.forEach((el, idx) => {
+          el.classList.toggle("is-selected", idx === activeIdx);
+        });
+      };
+
+      const filterItems = (query: string) => {
+        const q = query.trim().toLowerCase();
+        const items = getItems();
+        let shown = 0;
+        items.forEach((el) => {
+          const haystack = `${el.dataset.search || ""} ${el.textContent || ""}`.toLowerCase();
+          const match = !q || haystack.includes(q);
+          el.hidden = !match;
+          if (match) shown++;
+        });
+        if (emptyEl) emptyEl.hidden = shown > 0;
+        activeIdx = 0;
+        updateHighlight();
+      };
+
+      const openCmd = () => {
+        if (!backdrop) return;
+        backdrop.hidden = false;
+        document.body.style.overflow = "hidden";
+        if (input) {
+          input.value = "";
+          filterItems("");
+          input.focus();
+        }
+      };
+
+      const closeCmd = () => {
+        if (!backdrop || backdrop.hidden) return;
+        backdrop.hidden = true;
+        document.body.style.overflow = "";
+      };
+
+      const copyEmail = async () => {
+        try {
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(cfg.email);
+            const toast = document.getElementById("toast");
+            if (toast) {
+              toast.textContent = cfg.toastCopied;
+              toast.classList.add("is-visible");
+              window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
+            }
+          } else {
+            window.location.href = `mailto:${cfg.email}`;
+          }
+        } catch {
+          window.location.href = `mailto:${cfg.email}`;
+        }
+      };
+
+      document.querySelectorAll<HTMLElement>("[data-open-cmd]").forEach((btn) => {
+        btn.onclick = openCmd;
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-cmd-action="copy-email"]').forEach((btn) => {
+        btn.onclick = () => {
+          copyEmail();
+          closeCmd();
+        };
+      });
+
+      if (backdrop) {
+        backdrop.onclick = (e) => {
+          if (e.target === backdrop) closeCmd();
+        };
+      }
+
+      if (input) {
+        input.oninput = () => filterItems(input.value);
+        input.onkeydown = (e) => {
+          const visible = getItems().filter((el) => !el.hidden);
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            activeIdx = (activeIdx + 1) % Math.max(1, visible.length);
+            updateHighlight();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            activeIdx = (activeIdx - 1 + visible.length) % Math.max(1, visible.length);
+            updateHighlight();
+          } else if (e.key === "Enter" && visible[activeIdx]) {
+            e.preventDefault();
+            visible[activeIdx].click();
+            closeCmd();
+          }
+        };
+      }
+
+      if (!cmdKeyListenerBound) {
+        cmdKeyListenerBound = true;
+        window.addEventListener("keydown", (e) => {
+          const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+          const currentBackdrop = document.getElementById("cmd-palette");
+          if (isCmdK) {
+            e.preventDefault();
+            if (currentBackdrop?.hidden) {
+              document.querySelector<HTMLElement>("[data-open-cmd]")?.click();
+            } else if (currentBackdrop) {
+              currentBackdrop.hidden = true;
+              document.body.style.overflow = "";
+            }
+          } else if (e.key === "Escape" && currentBackdrop && !currentBackdrop.hidden) {
+            currentBackdrop.hidden = true;
+            document.body.style.overflow = "";
+          }
+        });
+      }
+    }
+
+    document.addEventListener("astro:page-load", initCommandPalette);
+  </script>
+</BaseLayout>
