@@ -17,22 +17,31 @@ export const SECTION_ORDER: SectionKey[] = [
   "aboutme"
 ];
 
+const BASE_PREFIX = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+
+function withBase(path: string): string {
+  if (path === "/") {
+    return BASE_PREFIX ? `${BASE_PREFIX}/` : "/";
+  }
+  return `${BASE_PREFIX}${path}`;
+}
+
 export const ROUTES: Record<Lang, Record<SectionKey, string>> = {
   tr: {
-    home: "/",
-    about: "/yaklasim",
-    projects: "/projeler",
-    experience: "/deneyim",
-    skills: "/yetenekler",
-    aboutme: "/hakkimda"
+    home: withBase("/"),
+    about: withBase("/yaklasim"),
+    projects: withBase("/projeler"),
+    experience: withBase("/deneyim"),
+    skills: withBase("/yetenekler"),
+    aboutme: withBase("/hakkimda")
   },
   en: {
-    home: "/en",
-    about: "/en/approach",
-    projects: "/en/projects",
-    experience: "/en/experience",
-    skills: "/en/skills",
-    aboutme: "/en/about"
+    home: withBase("/en"),
+    about: withBase("/en/approach"),
+    projects: withBase("/en/projects"),
+    experience: withBase("/en/experience"),
+    skills: withBase("/en/skills"),
+    aboutme: withBase("/en/about")
   }
 };
 

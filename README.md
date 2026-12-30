@@ -1,27 +1,21 @@
-# Taha Yusuf Sarıbaş — Astro + TypeScript Data Science Portfolio (TR / EN)
+# Taha Yusuf Sarıbaş — Personal Portfolio (TR / EN)
 
-Koyu temalı, editorial italik tipografiye sahip, Veri Bilimi ve Kantitatif Modelleme odaklı **Astro 5 + TypeScript** portföy sitesi.
+Minimalist, dark monochrome **Astro 5 + TypeScript** personal portfolio focused on Software Engineering & Data Science.
 
-## Dosya Yapısı
-- `src/pages/index.astro` → Türkçe ana sayfa (`/`)
-- `src/pages/en/index.astro` → İngilizce sayfa (`/en`)
-- `src/data/portfolio.ts` → Tüm CV içerikleri ve GitHub/LinkedIn bağlantıları (tiplenmiş TypeScript)
-- `src/components/PortfolioView.astro` → Tüm bölümler, etkileşimli sinyal grafiği ve proje mimari penceresi
-- `src/layouts/BaseLayout.astro` → SEO, Google Fonts ve temel sayfa iskeleti
-- `src/styles/global.css` → Koyu obsidyen tema ve italik tipografi kuralları
+- **Live Site:** https://tah4s.github.io/
+- **Promo Clip:** [`promo/poinesari-promo.mp4`](./promo/poinesari-promo.mp4)
 
-## Kurulum ve Çalıştırma
-Sistemde **Node.js 18+ (LTS önerilir)** kurulu olmalıdır (`winget install OpenJS.NodeJS.LTS` veya [nodejs.org](https://nodejs.org)).
+## Pages
+- **TR:** `/`, `/yaklasim`, `/projeler`, `/deneyim`, `/yetenekler`, `/hakkimda`
+- **EN:** `/en`, `/en/approach`, `/en/projects`, `/en/experience`, `/en/skills`, `/en/about`
 
+## Local Development
 ```bash
 npm install
 npm run dev
 ```
 
-Tarayıcıda `http://localhost:4321` (TR) ve `http://localhost:4321/en` (EN) adreslerini açabilirsiniz.
-
-## Yayına Alma (Build / Deploy)
+## Build
 ```bash
 npm run build
 ```
-Üretilen `dist/` klasörünü doğrudan **Vercel**, **Netlify**, **Cloudflare Pages** veya **GitHub Pages** üzerinde ücretsiz yayınlayabilirsiniz.
