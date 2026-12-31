@@ -11,7 +11,7 @@ const projectsEn = ROUTES.en.projects;
 <BaseLayout
   lang="tr"
   title="404 — Taha Yusuf Sarıbaş - Developer"
-  description="404 — Route not found. Play Snake or Minesweeper in the void terminal, or return safely."
+  description="404 — Route not found. Play Snake, Minesweeper, Purble Place, or Solitaire/Spider/FreeCell in the void terminal."
 >
   <canvas id="matrix-bg" class="matrix-bg" aria-hidden="true"></canvas>
 
@@ -52,35 +52,27 @@ const projectsEn = ROUTES.en.projects;
             type="text"
             id="nf-cmd-input"
             class="nf-cmd-input"
-            placeholder="help, sudo, whoami, matrix, snake, mayin, home..."
+            placeholder="help, sudo, matrix, snake, mayin, purble, solitaire, spider, freecell..."
             spellcheck="false"
             aria-label="Terminal command input"
           />
         </form>
       </section>
 
-      <!-- Dual Retro Arcade Card (Snake + Minesweeper) -->
+      <!-- 4-Tab Retro Windows 7 Arcade Card -->
       <section class="nf-game-card" aria-label="404 Mini Games">
         <div class="nf-game-tabs" role="tablist" aria-label="Select mini game">
-          <button
-            type="button"
-            role="tab"
-            class="nf-tab is-active"
-            id="tab-snake"
-            aria-selected="true"
-            aria-controls="panel-snake"
-          >
+          <button type="button" role="tab" class="nf-tab is-active" id="tab-snake" aria-selected="true">
             01 // YILAN
           </button>
-          <button
-            type="button"
-            role="tab"
-            class="nf-tab"
-            id="tab-mines"
-            aria-selected="false"
-            aria-controls="panel-mines"
-          >
+          <button type="button" role="tab" class="nf-tab" id="tab-mines" aria-selected="false">
             02 // MAYIN TARLASI
+          </button>
+          <button type="button" role="tab" class="nf-tab" id="tab-purble" aria-selected="false">
+            03 // PURBLE PLACE
+          </button>
+          <button type="button" role="tab" class="nf-tab" id="tab-cards" aria-selected="false">
+            04 // KART OYUNLARI
           </button>
         </div>
 
@@ -160,6 +152,16 @@ const projectsEn = ROUTES.en.projects;
             <div class="ms-grid" id="ms-grid" role="grid" aria-label="Minesweeper Board"></div>
           </div>
         </div>
+
+        <!-- PANEL 3: PURBLE PLACE (Comfy Cakes · Purble Pairs · Purble Shop) -->
+        <div id="panel-purble" role="tabpanel" aria-labelledby="tab-purble" hidden>
+          <div id="purble-root"></div>
+        </div>
+
+        <!-- PANEL 4: CARD GAMES (Solitaire · Spider Solitaire · FreeCell) -->
+        <div id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
+          <div id="cards-root"></div>
+        </div>
       </section>
 
       <!-- Safe Escape Links -->
@@ -177,12 +179,17 @@ const projectsEn = ROUTES.en.projects;
   />
 
   <script>
+    import { mountPurblePlace } from "../games/purble";
+    import { mountCardGames } from "../games/cards";
+
     interface NfRoutes {
       homeTr: string;
       projectsTr: string;
       homeEn: string;
       projectsEn: string;
     }
+
+    type TabKey = "snake" | "mines" | "purble" | "cards";
 
     const routesEl = document.getElementById("nf-routes-data");
     const routes: NfRoutes = routesEl?.textContent
@@ -197,11 +204,13 @@ const projectsEn = ROUTES.en.projects;
           { cls: "", text: "> merak seviyesi ölçülüyor................... %99.4" },
           { cls: "", text: "> gizli klasör aranıyor (/root/secrets)...... [ERİŞİM REDDEDİLDİ]" },
           { cls: "is-bright", text: "> şaka şaka, rahat ol — hiçbir şeyi bozmadın :)" },
-          { cls: "is-muted", text: "> boşluktayken Yılan veya Mayın Tarlası oynayabilir ya da 'help' yazabilirsin." }
+          { cls: "is-muted", text: "> boşluktayken Yılan, Mayın Tarlası, Purble Place veya Solitaire oynayabilirsin." }
         ],
-        placeholder: "komut yaz: help, sudo, whoami, matrix, snake, mayin, home...",
+        placeholder: "help, sudo, matrix, snake, mayin, purble, solitaire, spider, freecell...",
         tabSnake: "01 // YILAN",
         tabMines: "02 // MAYIN TARLASI",
+        tabPurble: "03 // PURBLE PLACE",
+        tabCards: "04 // KART OYUNLARI",
         gameSub: "Kaybolmuşken veri paketi topla — Ok tuşları / WASD ile oyna",
         scoreLbl: "SKOR",
         bestLbl: "EN İYİ",
@@ -222,10 +231,10 @@ const projectsEn = ROUTES.en.projects;
         homeBtn: "← Ana Sayfaya Dön",
         projectsBtn: "Projeleri İncele →",
         cmds: {
-          help: "komutlar: help · whoami · sudo · ls · matrix · snake · mayin · clear · home",
+          help: "komutlar: help · whoami · sudo · ls · matrix · snake · mayin · purble · solitaire · spider · freecell · home",
           whoami: "guest@poinesari — yüksek meraklı geliştirici ziyaretçisi",
           sudo: "güzel deneme :) olay Taha'nın loglarına kaydedildi.",
-          ls: "ana-sayfa/  yaklasim/  projeler/  deneyim/  yetenekler/  hakkimda/  [404-void]",
+          ls: "ana-sayfa/  yaklasim/  projeler/  deneyim/  yetenekler/  hakkimda/  [win7-arcade]",
           unknown: (c: string) => `komut bulunamadı: '${c}' ('help' yaz)`
         }
       },
@@ -236,11 +245,13 @@ const projectsEn = ROUTES.en.projects;
           { cls: "", text: "> measuring curiosity level.................. 99.4%" },
           { cls: "", text: "> scanning /root/secrets..................... [ACCESS DENIED]" },
           { cls: "is-bright", text: "> relax, just kidding — you didn't break anything :)" },
-          { cls: "is-muted", text: "> while stuck in the void, play Snake or Minesweeper, or type 'help'." }
+          { cls: "is-muted", text: "> while stuck in the void, play Snake, Minesweeper, Purble Place, or Solitaire." }
         ],
-        placeholder: "type command: help, sudo, whoami, matrix, snake, mines, home...",
+        placeholder: "help, sudo, matrix, snake, mines, purble, solitaire, spider, freecell...",
         tabSnake: "01 // SNAKE",
         tabMines: "02 // MINESWEEPER",
+        tabPurble: "03 // PURBLE PLACE",
+        tabCards: "04 // CARD GAMES",
         gameSub: "Collect data packets while lost — use Arrow Keys / WASD",
         scoreLbl: "SCORE",
         bestLbl: "BEST",
@@ -261,17 +272,17 @@ const projectsEn = ROUTES.en.projects;
         homeBtn: "← Back to Home",
         projectsBtn: "View Projects →",
         cmds: {
-          help: "commands: help · whoami · sudo · ls · matrix · snake · mines · clear · home",
+          help: "commands: help · whoami · sudo · ls · matrix · snake · mines · purble · solitaire · spider · freecell · home",
           whoami: "guest@poinesari — curious developer exploring off-map routes",
           sudo: "nice try :) incident playfully logged for Taha.",
-          ls: "home/  approach/  projects/  experience/  skills/  about/  [404-void]",
+          ls: "home/  approach/  projects/  experience/  skills/  about/  [win7-arcade]",
           unknown: (c: string) => `command not found: '${c}' (type 'help')`
         }
       }
     } as const;
 
     let lang: "tr" | "en" = window.location.pathname.startsWith("/en") ? "en" : "tr";
-    let activeTab: "snake" | "mines" = "snake";
+    let activeTab: TabKey = "snake";
     let traceTimers: number[] = [];
 
     const pathEl = document.getElementById("nf-path");
@@ -280,10 +291,18 @@ const projectsEn = ROUTES.en.projects;
     const formEl = document.getElementById("nf-cmd-form");
     const matrixToggleBtn = document.getElementById("nf-matrix-toggle");
 
-    const tabSnake = document.getElementById("tab-snake");
-    const tabMines = document.getElementById("tab-mines");
-    const panelSnake = document.getElementById("panel-snake");
-    const panelMines = document.getElementById("panel-mines");
+    const tabs: Record<TabKey, HTMLElement | null> = {
+      snake: document.getElementById("tab-snake"),
+      mines: document.getElementById("tab-mines"),
+      purble: document.getElementById("tab-purble"),
+      cards: document.getElementById("tab-cards")
+    };
+    const panels: Record<TabKey, HTMLElement | null> = {
+      snake: document.getElementById("panel-snake"),
+      mines: document.getElementById("panel-mines"),
+      purble: document.getElementById("panel-purble"),
+      cards: document.getElementById("panel-cards")
+    };
 
     const visitedPath = window.location.pathname || "/404";
     if (pathEl) pathEl.textContent = visitedPath;
@@ -311,29 +330,36 @@ const projectsEn = ROUTES.en.projects;
       lines.forEach((item, idx) => {
         const id = window.setTimeout(() => {
           appendLog(item.text, item.cls);
-        }, idx * 320);
+        }, idx * 300);
         traceTimers.push(id);
       });
     }
 
-    function switchTab(next: "snake" | "mines") {
+    function switchTab(next: TabKey) {
       activeTab = next;
-      const isSnake = next === "snake";
-      tabSnake?.classList.toggle("is-active", isSnake);
-      tabMines?.classList.toggle("is-active", !isSnake);
-      tabSnake?.setAttribute("aria-selected", String(isSnake));
-      tabMines?.setAttribute("aria-selected", String(!isSnake));
-      if (panelSnake) panelSnake.hidden = !isSnake;
-      if (panelMines) panelMines.hidden = isSnake;
-      if (!isSnake && gameRunning) {
+      (["snake", "mines", "purble", "cards"] as TabKey[]).forEach((k) => {
+        const active = k === next;
+        tabs[k]?.classList.toggle("is-active", active);
+        tabs[k]?.setAttribute("aria-selected", String(active));
+        if (panels[k]) panels[k]!.hidden = !active;
+      });
+      if (next !== "snake" && gameRunning) {
         pauseSnake();
       }
     }
 
-    tabSnake?.addEventListener("click", () => switchTab("snake"));
-    tabMines?.addEventListener("click", () => switchTab("mines"));
+    (["snake", "mines", "purble", "cards"] as TabKey[]).forEach((k) => {
+      tabs[k]?.addEventListener("click", () => switchTab(k));
+    });
 
-    // Monochrome Matrix Rain Background Toggle
+    // Mount Purble Place & Card Games
+    const purbleRoot = document.getElementById("purble-root");
+    const purbleApi = purbleRoot ? mountPurblePlace(purbleRoot, lang) : null;
+
+    const cardsRoot = document.getElementById("cards-root");
+    const cardsApi = cardsRoot ? mountCardGames(cardsRoot, lang) : null;
+
+    // Matrix Rain
     let matrixOn = false;
     let matrixRaf: number | null = null;
     const matrixCanvas = document.getElementById("matrix-bg") as HTMLCanvasElement | null;
@@ -546,7 +572,6 @@ const projectsEn = ROUTES.en.projects;
     }
 
     playBtn?.addEventListener("click", startGame);
-
     document.querySelectorAll<HTMLButtonElement>("[data-dir]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (!gameRunning) startGame();
@@ -572,7 +597,7 @@ const projectsEn = ROUTES.en.projects;
     });
 
     // =========================================================================
-    // GAME 2: MINESWEEPER (9x9, 10 mines, guaranteed safe first click)
+    // GAME 2: MINESWEEPER (9x9, 10 mines)
     // =========================================================================
     const MS_SIZE = 9;
     const MS_MINES = 10;
@@ -646,9 +671,7 @@ const projectsEn = ROUTES.en.projects;
           if (dr === 0 && dc === 0) continue;
           const nr = r + dr;
           const nc = c + dc;
-          if (nr >= 0 && nr < MS_SIZE && nc >= 0 && nc < MS_SIZE) {
-            res.push([nr, nc]);
-          }
+          if (nr >= 0 && nr < MS_SIZE && nc >= 0 && nc < MS_SIZE) res.push([nr, nc]);
         }
       }
       return res;
@@ -664,16 +687,13 @@ const projectsEn = ROUTES.en.projects;
           if (!safeSet.has(`${r},${c}`)) candidates.push([r, c]);
         }
       }
-
       for (let i = candidates.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
       }
-
       candidates.slice(0, MS_MINES).forEach(([r, c]) => {
         msBoard[r][c].mine = true;
       });
-
       for (let r = 0; r < MS_SIZE; r++) {
         for (let c = 0; c < MS_SIZE; c++) {
           if (!msBoard[r][c].mine) {
@@ -695,10 +715,7 @@ const projectsEn = ROUTES.en.projects;
       if (msState === "won" || msState === "lost") return;
       const cell = msBoard[r][c];
       if (cell.revealed || cell.flagged) return;
-
-      if (!msInitialized) {
-        placeMines(r, c);
-      }
+      if (!msInitialized) placeMines(r, c);
 
       if (cell.mine) {
         cell.revealed = true;
@@ -713,7 +730,6 @@ const projectsEn = ROUTES.en.projects;
         return;
       }
 
-      // BFS flood-fill for 0-adjacent cells
       const queue: [number, number][] = [[r, c]];
       while (queue.length > 0) {
         const [cr, cc] = queue.shift()!;
@@ -722,16 +738,12 @@ const projectsEn = ROUTES.en.projects;
         cur.revealed = true;
         if (cur.adj === 0) {
           neighbors(cr, cc).forEach(([nr, nc]) => {
-            if (!msBoard[nr][nc].revealed && !msBoard[nr][nc].mine) {
-              queue.push([nr, nc]);
-            }
+            if (!msBoard[nr][nc].revealed && !msBoard[nr][nc].mine) queue.push([nr, nc]);
           });
         }
       }
 
-      // Check win
-      const unrevealedSafe = msBoard.flat().filter((x) => !x.mine && !x.revealed).length;
-      if (unrevealedSafe === 0) {
+      if (msBoard.flat().filter((x) => !x.mine && !x.revealed).length === 0) {
         msState = "won";
         stopMsTimer();
         msBoard.flat().forEach((x) => {
@@ -769,7 +781,6 @@ const projectsEn = ROUTES.en.projects;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "ms-cell";
-
           if (cell.revealed) {
             btn.classList.add("is-open");
             if (cell.mine) {
@@ -784,7 +795,6 @@ const projectsEn = ROUTES.en.projects;
             btn.classList.add("is-flag");
             btn.textContent = "⚑";
           }
-
           btn.addEventListener("click", () => {
             if (msFlagMode) toggleFlag(r, c);
             else revealCell(r, c);
@@ -793,7 +803,6 @@ const projectsEn = ROUTES.en.projects;
             e.preventDefault();
             toggleFlag(r, c);
           });
-
           msGridEl.appendChild(btn);
         }
       }
@@ -836,6 +845,8 @@ const projectsEn = ROUTES.en.projects;
       if (inputEl) inputEl.placeholder = c.placeholder;
       setT("tab-snake", c.tabSnake);
       setT("tab-mines", c.tabMines);
+      setT("tab-purble", c.tabPurble);
+      setT("tab-cards", c.tabCards);
       setT("nf-game-sub", c.gameSub);
       setT("nf-score-lbl", c.scoreLbl);
       setT("nf-best-lbl", c.bestLbl);
@@ -868,6 +879,8 @@ const projectsEn = ROUTES.en.projects;
       }
 
       updateMsHeader();
+      purbleApi?.setLang(lang);
+      cardsApi?.setLang(lang);
       runTraceAnimation();
     }
 
@@ -891,22 +904,46 @@ const projectsEn = ROUTES.en.projects;
       else if (cmd === "matrix") {
         toggleMatrix();
         appendLog(`matrix rain -> ${matrixOn ? "ON" : "OFF"}`, "is-bright");
-      } else if (cmd === "play" || cmd === "snake" || cmd === "play snake" || cmd === "yilan") {
+      } else if (cmd === "play" || cmd === "snake" || cmd === "yilan") {
         inputEl.blur();
         switchTab("snake");
         startGame();
         appendLog("launching VOID_RUNNER // SNAKE...", "is-bright");
-      } else if (
-        cmd === "mines" ||
-        cmd === "minesweeper" ||
-        cmd === "play mines" ||
-        cmd === "mayin" ||
-        cmd === "mayın"
-      ) {
+      } else if (cmd === "mines" || cmd === "minesweeper" || cmd === "mayin" || cmd === "mayın") {
         inputEl.blur();
         switchTab("mines");
         resetMinesweeper();
         appendLog("launching NET_SWEEP // MINESWEEPER...", "is-bright");
+      } else if (cmd === "purble" || cmd === "pasta" || cmd === "cakes") {
+        inputEl.blur();
+        switchTab("purble");
+        purbleApi?.setMode("cakes");
+        appendLog("launching PURBLE_PLACE // COMFY CAKES...", "is-bright");
+      } else if (cmd === "pairs" || cmd === "eslestirme") {
+        inputEl.blur();
+        switchTab("purble");
+        purbleApi?.setMode("pairs");
+        appendLog("launching PURBLE_PLACE // PAIRS...", "is-bright");
+      } else if (cmd === "shop" || cmd === "tahmin") {
+        inputEl.blur();
+        switchTab("purble");
+        purbleApi?.setMode("shop");
+        appendLog("launching PURBLE_PLACE // SHOP...", "is-bright");
+      } else if (cmd === "solitaire" || cmd === "kart") {
+        inputEl.blur();
+        switchTab("cards");
+        cardsApi?.setVariant("klondike");
+        appendLog("launching CARDS // SOLITAIRE...", "is-bright");
+      } else if (cmd === "spider") {
+        inputEl.blur();
+        switchTab("cards");
+        cardsApi?.setVariant("spider");
+        appendLog("launching CARDS // SPIDER SOLITAIRE...", "is-bright");
+      } else if (cmd === "freecell") {
+        inputEl.blur();
+        switchTab("cards");
+        cardsApi?.setVariant("freecell");
+        appendLog("launching CARDS // FREECELL...", "is-bright");
       } else if (cmd === "clear") {
         if (logEl) logEl.innerHTML = "";
       } else if (cmd === "home" || cmd === "cd /" || cmd === "exit") {
@@ -916,7 +953,6 @@ const projectsEn = ROUTES.en.projects;
       }
     });
 
-    // Initial render
     snake = [
       { x: 10, y: 9 },
       { x: 9, y: 9 },
@@ -945,11 +981,11 @@ const projectsEn = ROUTES.en.projects;
   }
 
   .nf-shell {
-    width: min(100% - 2.5rem, 680px);
-    margin: 1.5rem auto 3rem;
+    width: min(100% - 2.2rem, 800px);
+    margin: 1.4rem auto 3rem;
     display: flex;
     flex-direction: column;
-    gap: 1.4rem;
+    gap: 1.35rem;
   }
 
   .nf-top-meta {
@@ -987,7 +1023,7 @@ const projectsEn = ROUTES.en.projects;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.6rem 0.9rem;
+    padding: 0.58rem 0.9rem;
     border-bottom: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.02);
   }
@@ -1010,30 +1046,35 @@ const projectsEn = ROUTES.en.projects;
     color: var(--text-soft);
   }
 
-  .nf-mini-btn {
+  :global(.nf-mini-btn) {
     font-size: 0.74rem;
-    padding: 0.24rem 0.6rem;
+    padding: 0.26rem 0.62rem;
     border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--text-muted);
     transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
   }
 
-  .nf-mini-btn:hover,
-  .nf-mini-btn.is-active {
+  :global(.nf-mini-btn:hover),
+  :global(.nf-mini-btn.is-active) {
     border-color: var(--border-strong);
     color: #f2f4f8;
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  :global(.nf-mini-btn:disabled) {
+    opacity: 0.4;
+    cursor: default;
   }
 
   .nf-log {
-    padding: 0.95rem 1rem;
-    min-height: 150px;
-    max-height: 205px;
+    padding: 0.9rem 1rem;
+    min-height: 144px;
+    max-height: 195px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 0.32rem;
+    gap: 0.3rem;
     font-size: 0.84rem;
     line-height: 1.55;
     color: var(--text-muted);
@@ -1062,7 +1103,7 @@ const projectsEn = ROUTES.en.projects;
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    padding: 0.6rem 1rem;
+    padding: 0.58rem 1rem;
     border-top: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.015);
   }
@@ -1083,7 +1124,7 @@ const projectsEn = ROUTES.en.projects;
     color: var(--text-soft);
   }
 
-  /* Dual Game Card */
+  /* Arcade Card */
   .nf-game-card {
     padding: 1.25rem;
     border-radius: var(--radius-md);
@@ -1093,17 +1134,18 @@ const projectsEn = ROUTES.en.projects;
 
   .nf-game-tabs {
     display: flex;
-    gap: 0.5rem;
-    padding-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding-bottom: 0.95rem;
     margin-bottom: 1rem;
     border-bottom: 1px solid var(--border);
   }
 
   .nf-tab {
-    padding: 0.36rem 0.78rem;
+    padding: 0.36rem 0.76rem;
     border-radius: 7px;
     border: 1px solid transparent;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     letter-spacing: 0.06em;
     color: var(--text-soft);
     transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
@@ -1119,7 +1161,14 @@ const projectsEn = ROUTES.en.projects;
     background: rgba(216, 221, 230, 0.08);
   }
 
-  .nf-game-head {
+  :global(.arc-subtabs) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.nf-game-head) {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -1128,39 +1177,40 @@ const projectsEn = ROUTES.en.projects;
     flex-wrap: wrap;
   }
 
-  .nf-game-title {
+  :global(.nf-game-title) {
     margin: 0 0 0.2rem;
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     color: #eef1f6;
   }
 
-  .nf-game-sub {
+  :global(.nf-game-sub) {
     margin: 0;
     font-size: 0.82rem;
     color: var(--text-soft);
   }
 
-  .nf-scores {
+  :global(.nf-scores) {
     display: flex;
     gap: 0.5rem;
     flex-wrap: wrap;
+    align-items: center;
   }
 
-  .nf-score-pill {
-    padding: 0.3rem 0.65rem;
+  :global(.nf-score-pill) {
+    padding: 0.28rem 0.62rem;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.02);
     display: flex;
     align-items: baseline;
-    gap: 0.42rem;
+    gap: 0.4rem;
     font-size: 0.72rem;
     color: var(--text-soft);
   }
 
-  .nf-score-pill strong {
+  :global(.nf-score-pill strong) {
     font-size: 0.9rem;
     color: #f0f3f8;
   }
@@ -1207,19 +1257,24 @@ const projectsEn = ROUTES.en.projects;
     padding-inline: 1rem;
   }
 
-  .nf-play-btn {
-    padding: 0.5rem 1.15rem;
+  :global(.nf-play-btn) {
+    padding: 0.48rem 1.1rem;
     border-radius: 8px;
     background: #e2e6ee;
     color: #050507;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 700;
     transition: background 0.2s ease, transform 0.2s ease;
   }
 
-  .nf-play-btn:hover {
+  :global(.nf-play-btn:hover:not(:disabled)) {
     background: #ffffff;
     transform: translateY(-1px);
+  }
+
+  :global(.nf-play-btn:disabled) {
+    opacity: 0.4;
+    cursor: default;
   }
 
   .nf-dpad {
@@ -1245,12 +1300,8 @@ const projectsEn = ROUTES.en.projects;
     font-size: 0.95rem;
   }
 
-  .nf-dir-btn:active {
-    background: rgba(255, 255, 255, 0.12);
-  }
-
   /* Minesweeper */
-  .ms-controls {
+  :global(.ms-controls) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1259,7 +1310,7 @@ const projectsEn = ROUTES.en.projects;
     margin-bottom: 0.95rem;
   }
 
-  .ms-status {
+  :global(.ms-status) {
     font-size: 0.82rem;
     font-style: italic;
     color: #eef1f6;
@@ -1332,6 +1383,309 @@ const projectsEn = ROUTES.en.projects;
   :global(.ms-cell[data-num="7"]) { color: #eceff5; }
   :global(.ms-cell[data-num="8"]) { color: #8c94a3; }
 
+  /* Purble Place */
+  :global(.pp-cake-stage) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.pp-cake-box) {
+    padding: 0.9rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #06070a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    text-align: center;
+  }
+
+  :global(.pp-cake-box--active) {
+    border-color: rgba(216, 221, 230, 0.22);
+  }
+
+  :global(.pp-cake-label) {
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    color: var(--text-soft);
+  }
+
+  :global(.pp-cake-desc) {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  :global(.pp-controls) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.pp-ctrl-row) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  :global(.pp-ctrl-lbl) {
+    min-width: 68px;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+  }
+
+  :global(.pp-ctrl-opts) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  :global(.pp-footer-row) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  :global(.pp-pairs-wrap) {
+    display: flex;
+    justify-content: center;
+    padding: 0.9rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #06070a;
+  }
+
+  :global(.pp-pairs-grid) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    width: min(100%, 340px);
+  }
+
+  :global(.pp-pair-tile) {
+    aspect-ratio: 1 / 1;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-soft);
+    font-size: 1.35rem;
+    display: grid;
+    place-items: center;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  :global(.pp-pair-tile.is-open) {
+    background: rgba(216, 221, 230, 0.12);
+    border-color: rgba(216, 221, 230, 0.32);
+    color: #f4f6fa;
+  }
+
+  :global(.pp-pair-tile.is-matched) {
+    background: rgba(159, 194, 184, 0.14);
+    border-color: rgba(159, 194, 184, 0.35);
+    color: #d6ede5;
+  }
+
+  :global(.pp-shop-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.pp-shop-secret-row) {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  :global(.pp-shop-secret) {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #06070a;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    color: var(--text-soft);
+  }
+
+  :global(.pp-shop-secret.is-shown) {
+    color: #f4f6fa;
+    border-color: var(--border-strong);
+  }
+
+  :global(.pp-shop-picker) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.pp-shop-slot) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.65rem;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #06070a;
+  }
+
+  :global(.pp-shop-cycle) {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 1.35rem;
+    color: #f0f3f8;
+  }
+
+  :global(.pp-shop-cycle:hover) {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  :global(.pp-shop-history) {
+    margin-top: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  :global(.pp-hist-row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.42rem 0.75rem;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 0.88rem;
+  }
+
+  :global(.pp-hist-idx) { color: var(--text-soft); font-size: 0.76rem; }
+  :global(.pp-hist-syms) { color: #eef1f6; letter-spacing: 0.08em; }
+  :global(.pp-hist-pegs) { color: #cfd5df; letter-spacing: 0.16em; }
+
+  /* Card Suite (Solitaire · Spider · FreeCell) */
+  :global(.cg-win-banner) {
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: rgba(216, 221, 230, 0.1);
+    color: #ffffff;
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  :global(.cg-board) {
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #06070a;
+    overflow-x: auto;
+  }
+
+  :global(.cg-top-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  :global(.cg-slot-group) {
+    display: flex;
+    gap: 6px;
+  }
+
+  :global(.cg-tableau) {
+    display: grid;
+    gap: 6px;
+    min-width: 520px;
+  }
+
+  :global(.cg-cols-7) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  :global(.cg-cols-8) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  :global(.cg-cols-10) { grid-template-columns: repeat(10, minmax(0, 1fr)); min-width: 620px; }
+
+  :global(.cg-col) {
+    display: flex;
+    flex-direction: column;
+    min-height: 150px;
+  }
+
+  :global(.cg-slot) {
+    width: 100%;
+    min-width: 48px;
+    height: 62px;
+    border-radius: 7px;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.015);
+    color: var(--text-soft);
+    font-size: 0.86rem;
+    display: grid;
+    place-items: center;
+  }
+
+  :global(.cg-slot.is-stock) {
+    border-style: solid;
+    background: rgba(255, 255, 255, 0.07);
+    color: #e4e8f0;
+  }
+
+  :global(.cg-card) {
+    width: 100%;
+    min-width: 48px;
+    height: 62px;
+    padding: 0.25rem 0.35rem;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #13161e;
+    color: #f0f3f8;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.12s ease, transform 0.12s ease;
+  }
+
+  :global(.cg-card.is-stacked) {
+    margin-top: -38px;
+  }
+
+  :global(.cg-card.is-down) {
+    background: #0b0d12;
+    border-color: rgba(255, 255, 255, 0.07);
+    color: #3a404d;
+    justify-content: center;
+    align-items: center;
+    cursor: default;
+  }
+
+  :global(.cg-card.is-red) {
+    color: #eb9c9c;
+  }
+
+  :global(.cg-card.is-sel) {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(240, 243, 248, 0.35);
+    transform: translateY(-2px);
+  }
+
   .nf-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1367,6 +1721,10 @@ const projectsEn = ROUTES.en.projects;
   @media (max-width: 720px) {
     .nf-dpad {
       display: flex;
+    }
+
+    :global(.pp-cake-stage) {
+      grid-template-columns: 1fr;
     }
   }
 </style>
