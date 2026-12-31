@@ -1,0 +1,858 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { ROUTES } from "../data/portfolio";
+
+const homeTr = ROUTES.tr.home;
+const projectsTr = ROUTES.tr.projects;
+const homeEn = ROUTES.en.home;
+const projectsEn = ROUTES.en.projects;
+---
+
+<BaseLayout
+  lang="tr"
+  title="404 — Taha Yusuf Sarıbaş - Developer"
+  description="404 — Route not found. Play a quick terminal game or return safely."
+>
+  <canvas id="matrix-bg" class="matrix-bg" aria-hidden="true"></canvas>
+
+  <div class="page-frame">
+    <header class="top-bar">
+      <div class="top-bar__inner">
+        <a href={homeTr} class="top-handle" id="nf-brand">taha yusuf <em>sarıbaş</em></a>
+
+        <div class="top-lang" role="group" aria-label="Language switch">
+          <button type="button" class="top-lang__link" id="nf-lang-en">EN</button>
+          <span class="top-lang__sep" aria-hidden="true">/</span>
+          <button type="button" class="top-lang__link is-active" id="nf-lang-tr">TR</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="nf-shell">
+      <div class="nf-top-meta">
+        <span class="nf-badge">ERR_404</span>
+        <span class="nf-path" id="nf-path">/unknown</span>
+      </div>
+
+      <!-- Playful "Intrusion Trace" Terminal -->
+      <section class="nf-terminal" aria-label="System Trace Terminal">
+        <div class="nf-terminal__bar">
+          <span class="nf-dots" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <span class="nf-terminal__title">poinesari@node-04 ~ trace</span>
+          <button type="button" class="nf-mini-btn" id="nf-matrix-toggle">matrix: off</button>
+        </div>
+
+        <div class="nf-log" id="nf-log" aria-live="polite"></div>
+
+        <form class="nf-prompt-row" id="nf-cmd-form" autocomplete="off">
+          <span class="nf-prompt-sym" aria-hidden="true">$</span>
+          <input
+            type="text"
+            id="nf-cmd-input"
+            class="nf-cmd-input"
+            placeholder="help, sudo, whoami, matrix, play, home..."
+            spellcheck="false"
+            aria-label="Terminal command input"
+          />
+        </form>
+      </section>
+
+      <!-- Playable Minimal Monochrome Snake Game -->
+      <section class="nf-game-card" aria-label="404 Mini Snake Game">
+        <div class="nf-game-head">
+          <div>
+            <h1 class="nf-game-title" id="nf-game-title">VOID_RUNNER // SNAKE</h1>
+            <p class="nf-game-sub" id="nf-game-sub">
+              Kaybolmuşken paket topla — Ok tuşları / WASD ile oyna
+            </p>
+          </div>
+          <div class="nf-scores">
+            <div class="nf-score-pill">
+              <span id="nf-score-lbl">SKOR</span>
+              <strong id="nf-score">0</strong>
+            </div>
+            <div class="nf-score-pill">
+              <span id="nf-best-lbl">EN İYİ</span>
+              <strong id="nf-best">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="nf-board-wrap">
+          <canvas id="snake-canvas" width="480" height="288"></canvas>
+          <div class="nf-overlay" id="nf-overlay">
+            <p class="nf-overlay__msg" id="nf-overlay-msg">HAZIR MISIN?</p>
+            <button type="button" class="nf-play-btn" id="nf-play-btn">Oyunu Başlat</button>
+          </div>
+        </div>
+
+        <!-- Mobile / Click Controls -->
+        <div class="nf-dpad" aria-label="Direction Controls">
+          <button type="button" class="nf-dir-btn" data-dir="up" aria-label="Up">↑</button>
+          <div class="nf-dpad-mid">
+            <button type="button" class="nf-dir-btn" data-dir="left" aria-label="Left">←</button>
+            <button type="button" class="nf-dir-btn" data-dir="down" aria-label="Down">↓</button>
+            <button type="button" class="nf-dir-btn" data-dir="right" aria-label="Right">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Safe Escape Links -->
+      <div class="nf-actions">
+        <a href={homeTr} class="nf-action-primary" id="nf-home-link">← Ana Sayfaya Dön</a>
+        <a href={projectsTr} class="nf-action-ghost" id="nf-projects-link">Projeleri İncele →</a>
+      </div>
+    </main>
+  </div>
+
+  <script
+    id="nf-routes-data"
+    type="application/json"
+    set:html={JSON.stringify({ homeTr, projectsTr, homeEn, projectsEn })}
+  />
+
+  <script>
+    interface NfRoutes {
+      homeTr: string;
+      projectsTr: string;
+      homeEn: string;
+      projectsEn: string;
+    }
+
+    const routesEl = document.getElementById("nf-routes-data");
+    const routes: NfRoutes = routesEl?.textContent
+      ? JSON.parse(routesEl.textContent)
+      : { homeTr: "/", projectsTr: "/projeler", homeEn: "/en", projectsEn: "/en/projects" };
+
+    const COPY = {
+      tr: {
+        trace: (path: string) => [
+          { cls: "is-warn", text: `[!] UYARI: Yetkisiz rota taraması tespit edildi -> ${path}` },
+          { cls: "", text: "> ziyaretçi oturumu izleniyor................ [TAMAM]" },
+          { cls: "", text: "> merak seviyesi ölçülüyor................... %99.4" },
+          { cls: "", text: "> gizli klasör aranıyor (/root/secrets)...... [ERİŞİM REDDEDİLDİ]" },
+          { cls: "is-bright", text: "> şaka şaka, rahat ol — hiçbir şeyi bozmadın :)" },
+          { cls: "is-muted", text: "> boşluktayken aşağıdaki yılan oyununda rekor kırabilir veya 'help' yazabilirsin." }
+        ],
+        placeholder: "komut yaz: help, sudo, whoami, matrix, play, home...",
+        gameSub: "Kaybolmuşken veri paketi topla — Ok tuşları / WASD ile oyna",
+        scoreLbl: "SKOR",
+        bestLbl: "EN İYİ",
+        readyMsg: "BAŞLAMAK İÇİN SPACE VEYA BUTONA BAS",
+        gameOverMsg: (s: number) => `SİNYAL KOPTU · SKOR: ${s}`,
+        startBtn: "Oyunu Başlat",
+        retryBtn: "Tekrar Oyna",
+        homeBtn: "← Ana Sayfaya Dön",
+        projectsBtn: "Projeleri İncele →",
+        cmds: {
+          help: "komutlar: help · whoami · sudo · ls · matrix · play · clear · home",
+          whoami: "guest@poinesari — yüksek meraklı geliştirici ziyaretçisi",
+          sudo: "güzel deneme :) olay Taha'nın loglarına kaydedildi.",
+          ls: "ana-sayfa/  yaklasim/  projeler/  deneyim/  yetenekler/  hakkimda/  [404-void]",
+          unknown: (c: string) => `komut bulunamadı: '${c}' ('help' yaz)`
+        }
+      },
+      en: {
+        trace: (path: string) => [
+          { cls: "is-warn", text: `[!] ALERT: Unmapped route probe detected -> ${path}` },
+          { cls: "", text: "> tracing visitor session.................... [OK]" },
+          { cls: "", text: "> measuring curiosity level.................. 99.4%" },
+          { cls: "", text: "> scanning /root/secrets..................... [ACCESS DENIED]" },
+          { cls: "is-bright", text: "> relax, just kidding — you didn't break anything :)" },
+          { cls: "is-muted", text: "> while stuck in the void, beat the Snake high score or type 'help'." }
+        ],
+        placeholder: "type command: help, sudo, whoami, matrix, play, home...",
+        gameSub: "Collect data packets while lost — use Arrow Keys / WASD",
+        scoreLbl: "SCORE",
+        bestLbl: "BEST",
+        readyMsg: "PRESS SPACE OR CLICK TO PLAY",
+        gameOverMsg: (s: number) => `SIGNAL LOST · SCORE: ${s}`,
+        startBtn: "Start Game",
+        retryBtn: "Play Again",
+        homeBtn: "← Back to Home",
+        projectsBtn: "View Projects →",
+        cmds: {
+          help: "commands: help · whoami · sudo · ls · matrix · play · clear · home",
+          whoami: "guest@poinesari — curious developer exploring off-map routes",
+          sudo: "nice try :) incident playfully logged for Taha.",
+          ls: "home/  approach/  projects/  experience/  skills/  about/  [404-void]",
+          unknown: (c: string) => `command not found: '${c}' (type 'help')`
+        }
+      }
+    } as const;
+
+    let lang: "tr" | "en" = window.location.pathname.startsWith("/en") ? "en" : "tr";
+    let traceTimers: number[] = [];
+
+    const pathEl = document.getElementById("nf-path");
+    const logEl = document.getElementById("nf-log");
+    const inputEl = document.getElementById("nf-cmd-input") as HTMLInputElement | null;
+    const formEl = document.getElementById("nf-cmd-form");
+    const matrixToggleBtn = document.getElementById("nf-matrix-toggle");
+
+    const visitedPath = window.location.pathname || "/404";
+    if (pathEl) pathEl.textContent = visitedPath;
+
+    function appendLog(text: string, cls = "") {
+      if (!logEl) return;
+      const line = document.createElement("div");
+      line.className = `nf-log-line ${cls}`.trim();
+      line.textContent = text;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function runTraceAnimation() {
+      traceTimers.forEach((id) => window.clearTimeout(id));
+      traceTimers = [];
+      if (!logEl) return;
+      logEl.innerHTML = "";
+      const lines = COPY[lang].trace(visitedPath);
+      lines.forEach((item, idx) => {
+        const id = window.setTimeout(() => {
+          appendLog(item.text, item.cls);
+        }, idx * 320);
+        traceTimers.push(id);
+      });
+    }
+
+    function applyLang(next: "tr" | "en") {
+      lang = next;
+      const c = COPY[lang];
+      document.documentElement.lang = lang;
+
+      document.getElementById("nf-lang-tr")?.classList.toggle("is-active", lang === "tr");
+      document.getElementById("nf-lang-en")?.classList.toggle("is-active", lang === "en");
+
+      if (inputEl) inputEl.placeholder = c.placeholder;
+      const setT = (id: string, v: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = v;
+      };
+      setT("nf-game-sub", c.gameSub);
+      setT("nf-score-lbl", c.scoreLbl);
+      setT("nf-best-lbl", c.bestLbl);
+
+      const homeLink = document.getElementById("nf-home-link") as HTMLAnchorElement | null;
+      const projLink = document.getElementById("nf-projects-link") as HTMLAnchorElement | null;
+      const brandLink = document.getElementById("nf-brand") as HTMLAnchorElement | null;
+      if (homeLink) {
+        homeLink.href = lang === "tr" ? routes.homeTr : routes.homeEn;
+        homeLink.textContent = c.homeBtn;
+      }
+      if (projLink) {
+        projLink.href = lang === "tr" ? routes.projectsTr : routes.projectsEn;
+        projLink.textContent = c.projectsBtn;
+      }
+      if (brandLink) {
+        brandLink.href = lang === "tr" ? routes.homeTr : routes.homeEn;
+      }
+
+      if (!gameRunning) {
+        setT("nf-overlay-msg", hasPlayed ? c.gameOverMsg(score) : c.readyMsg);
+        setT("nf-play-btn", hasPlayed ? c.retryBtn : c.startBtn);
+      }
+
+      runTraceAnimation();
+    }
+
+    document.getElementById("nf-lang-tr")?.addEventListener("click", () => applyLang("tr"));
+    document.getElementById("nf-lang-en")?.addEventListener("click", () => applyLang("en"));
+
+    // Monochrome Matrix Rain Background Toggle
+    let matrixOn = false;
+    let matrixRaf: number | null = null;
+    const matrixCanvas = document.getElementById("matrix-bg") as HTMLCanvasElement | null;
+    const mCtx = matrixCanvas?.getContext("2d") || null;
+    let drops: number[] = [];
+
+    function resizeMatrix() {
+      if (!matrixCanvas) return;
+      matrixCanvas.width = window.innerWidth;
+      matrixCanvas.height = window.innerHeight;
+      const cols = Math.floor(matrixCanvas.width / 18);
+      drops = Array.from({ length: cols }, () => Math.random() * -40);
+    }
+
+    function tickMatrix() {
+      if (!matrixOn || !matrixCanvas || !mCtx) return;
+      mCtx.fillStyle = "rgba(5, 5, 7, 0.14)";
+      mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+      mCtx.fillStyle = "rgba(210, 216, 228, 0.34)";
+      mCtx.font = "13px 'Ubuntu Mono', monospace";
+      const chars = "01abcdef{}[]<>/;:";
+      for (let i = 0; i < drops.length; i++) {
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        mCtx.fillText(ch, i * 18, drops[i] * 18);
+        if (drops[i] * 18 > matrixCanvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i] += 0.65;
+      }
+      matrixRaf = requestAnimationFrame(tickMatrix);
+    }
+
+    function toggleMatrix() {
+      matrixOn = !matrixOn;
+      if (matrixToggleBtn) matrixToggleBtn.textContent = matrixOn ? "matrix: on" : "matrix: off";
+      if (!matrixCanvas || !mCtx) return;
+      if (matrixOn) {
+        resizeMatrix();
+        matrixCanvas.classList.add("is-active");
+        tickMatrix();
+      } else {
+        if (matrixRaf !== null) cancelAnimationFrame(matrixRaf);
+        matrixCanvas.classList.remove("is-active");
+        mCtx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+      }
+    }
+
+    matrixToggleBtn?.addEventListener("click", toggleMatrix);
+    window.addEventListener("resize", () => {
+      if (matrixOn) resizeMatrix();
+    });
+
+    // Snake Mini-Game
+    const canvas = document.getElementById("snake-canvas") as HTMLCanvasElement | null;
+    const ctx = canvas?.getContext("2d") || null;
+    const overlay = document.getElementById("nf-overlay");
+    const overlayMsg = document.getElementById("nf-overlay-msg");
+    const playBtn = document.getElementById("nf-play-btn");
+    const scoreEl = document.getElementById("nf-score");
+    const bestEl = document.getElementById("nf-best");
+
+    const CELL = 16;
+    const COLS = 30; // 480 / 16
+    const ROWS = 18; // 288 / 16
+    const BEST_KEY = "poinesari_404_snake_best";
+
+    let bestScore = 0;
+    try {
+      bestScore = Number(localStorage.getItem(BEST_KEY) || "0") || 0;
+    } catch {
+      bestScore = 0;
+    }
+    if (bestEl) bestEl.textContent = String(bestScore);
+
+    let snake: { x: number; y: number }[] = [];
+    let dir = { x: 1, y: 0 };
+    let nextDir = { x: 1, y: 0 };
+    let food = { x: 18, y: 9 };
+    let score = 0;
+    let gameRunning = false;
+    let hasPlayed = false;
+    let loopTimer: number | null = null;
+
+    function spawnFood() {
+      let fx = 0;
+      let fy = 0;
+      let tries = 0;
+      do {
+        fx = Math.floor(Math.random() * COLS);
+        fy = Math.floor(Math.random() * ROWS);
+        tries++;
+      } while (snake.some((s) => s.x === fx && s.y === fy) && tries < 200);
+      food = { x: fx, y: fy };
+    }
+
+    function drawBoard() {
+      if (!ctx || !canvas) return;
+      ctx.fillStyle = "#06070a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle grid dots
+      ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+      for (let x = 0; x < COLS; x++) {
+        for (let y = 0; y < ROWS; y++) {
+          ctx.fillRect(x * CELL + CELL / 2, y * CELL + CELL / 2, 1, 1);
+        }
+      }
+
+      // Food node (glowing silver-white)
+      ctx.fillStyle = "rgba(232, 236, 244, 0.2)";
+      ctx.fillRect(food.x * CELL + 1, food.y * CELL + 1, CELL - 2, CELL - 2);
+      ctx.fillStyle = "#f4f6fa";
+      ctx.fillRect(food.x * CELL + 4, food.y * CELL + 4, CELL - 8, CELL - 8);
+
+      // Snake segments
+      snake.forEach((seg, idx) => {
+        const isHead = idx === 0;
+        const fade = Math.max(0.32, 1 - idx / Math.max(12, snake.length + 4));
+        ctx.fillStyle = isHead
+          ? "#f5f7fb"
+          : `rgba(196, 203, 216, ${fade.toFixed(2)})`;
+        ctx.fillRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4);
+      });
+    }
+
+    function endGame() {
+      gameRunning = false;
+      hasPlayed = true;
+      if (loopTimer !== null) {
+        window.clearInterval(loopTimer);
+        loopTimer = null;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        if (bestEl) bestEl.textContent = String(bestScore);
+        try {
+          localStorage.setItem(BEST_KEY, String(bestScore));
+        } catch {
+          // ignore
+        }
+      }
+      if (overlay && overlayMsg && playBtn) {
+        overlayMsg.textContent = COPY[lang].gameOverMsg(score);
+        playBtn.textContent = COPY[lang].retryBtn;
+        overlay.hidden = false;
+      }
+    }
+
+    function stepGame() {
+      dir = nextDir;
+      const head = {
+        x: (snake[0].x + dir.x + COLS) % COLS,
+        y: (snake[0].y + dir.y + ROWS) % ROWS
+      };
+
+      if (snake.some((s) => s.x === head.x && s.y === head.y)) {
+        endGame();
+        return;
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        if (scoreEl) scoreEl.textContent = String(score);
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+
+      drawBoard();
+    }
+
+    function startGame() {
+      if (loopTimer !== null) window.clearInterval(loopTimer);
+      snake = [
+        { x: 10, y: 9 },
+        { x: 9, y: 9 },
+        { x: 8, y: 9 },
+        { x: 7, y: 9 }
+      ];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      score = 0;
+      if (scoreEl) scoreEl.textContent = "0";
+      spawnFood();
+      gameRunning = true;
+      if (overlay) overlay.hidden = true;
+      drawBoard();
+      loopTimer = window.setInterval(stepGame, 95);
+    }
+
+    function setDirection(name: string) {
+      if (name === "up" && dir.y !== 1) nextDir = { x: 0, y: -1 };
+      else if (name === "down" && dir.y !== -1) nextDir = { x: 0, y: 1 };
+      else if (name === "left" && dir.x !== 1) nextDir = { x: -1, y: 0 };
+      else if (name === "right" && dir.x !== -1) nextDir = { x: 1, y: 0 };
+    }
+
+    playBtn?.addEventListener("click", startGame);
+
+    document.querySelectorAll<HTMLButtonElement>("[data-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!gameRunning) startGame();
+        const d = btn.getAttribute("data-dir");
+        if (d) setDirection(d);
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement === inputEl) return;
+      const k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
+        e.preventDefault();
+      }
+      if (k === " " && !gameRunning) {
+        startGame();
+        return;
+      }
+      if (k === "arrowup" || k === "w") setDirection("up");
+      else if (k === "arrowdown" || k === "s") setDirection("down");
+      else if (k === "arrowleft" || k === "a") setDirection("left");
+      else if (k === "arrowright" || k === "d") setDirection("right");
+    });
+
+    // Mini Terminal Command Handler
+    formEl?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!inputEl) return;
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+      inputEl.value = "";
+      appendLog(`$ ${raw}`, "is-cmd");
+
+      const cmd = raw.toLowerCase();
+      const cmds = COPY[lang].cmds;
+      if (cmd === "help") appendLog(cmds.help, "is-bright");
+      else if (cmd === "whoami") appendLog(cmds.whoami);
+      else if (cmd.startsWith("sudo")) appendLog(cmds.sudo, "is-warn");
+      else if (cmd === "ls") appendLog(cmds.ls);
+      else if (cmd === "matrix") {
+        toggleMatrix();
+        appendLog(`matrix rain -> ${matrixOn ? "ON" : "OFF"}`, "is-bright");
+      } else if (cmd === "play" || cmd === "snake") {
+        inputEl.blur();
+        startGame();
+        appendLog("launching VOID_RUNNER // SNAKE...", "is-bright");
+      } else if (cmd === "clear") {
+        if (logEl) logEl.innerHTML = "";
+      } else if (cmd === "home" || cmd === "cd /" || cmd === "exit") {
+        window.location.href = lang === "tr" ? routes.homeTr : routes.homeEn;
+      } else {
+        appendLog(cmds.unknown(raw), "is-muted");
+      }
+    });
+
+    // Initial render
+    snake = [
+      { x: 10, y: 9 },
+      { x: 9, y: 9 },
+      { x: 8, y: 9 }
+    ];
+    drawBoard();
+    applyLang(lang);
+  </script>
+</BaseLayout>
+
+<style>
+  .matrix-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .matrix-bg.is-active {
+    opacity: 1;
+  }
+
+  .nf-shell {
+    width: min(100% - 2.5rem, 680px);
+    margin: 1.5rem auto 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .nf-top-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .nf-badge {
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    padding: 0.18rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: #f0f3f8;
+  }
+
+  .nf-path {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+
+  .nf-terminal {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: rgba(10, 11, 15, 0.88);
+    overflow: hidden;
+  }
+
+  .nf-terminal__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .nf-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .nf-dots i {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3a3f4b;
+  }
+
+  .nf-terminal__title {
+    font-size: 0.76rem;
+    color: var(--text-soft);
+  }
+
+  .nf-mini-btn {
+    font-size: 0.74rem;
+    padding: 0.18rem 0.52rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-muted);
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .nf-mini-btn:hover {
+    border-color: var(--border-strong);
+    color: #f2f4f8;
+  }
+
+  .nf-log {
+    padding: 0.95rem 1rem;
+    min-height: 152px;
+    max-height: 210px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  :global(.nf-log-line.is-warn) {
+    color: #f2f4f8;
+    font-weight: 700;
+  }
+
+  :global(.nf-log-line.is-bright) {
+    color: #e4e8f0;
+    font-style: italic;
+  }
+
+  :global(.nf-log-line.is-cmd) {
+    color: #cfd5df;
+    margin-top: 0.25rem;
+  }
+
+  :global(.nf-log-line.is-muted) {
+    color: var(--text-soft);
+  }
+
+  .nf-prompt-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .nf-prompt-sym {
+    color: #cfd5df;
+    font-size: 0.88rem;
+  }
+
+  .nf-cmd-input {
+    flex: 1;
+    outline: none;
+    font-size: 0.86rem;
+    color: #f0f3f8;
+  }
+
+  .nf-cmd-input::placeholder {
+    color: var(--text-soft);
+  }
+
+  /* Snake Game Card */
+  .nf-game-card {
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: rgba(10, 11, 15, 0.86);
+  }
+
+  .nf-game-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .nf-game-title {
+    margin: 0 0 0.2rem;
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #eef1f6;
+  }
+
+  .nf-game-sub {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+  }
+
+  .nf-scores {
+    display: flex;
+    gap: 0.55rem;
+  }
+
+  .nf-score-pill {
+    padding: 0.32rem 0.68rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    color: var(--text-soft);
+  }
+
+  .nf-score-pill strong {
+    font-size: 0.92rem;
+    color: #f0f3f8;
+  }
+
+  .nf-board-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    background: #06070a;
+  }
+
+  #snake-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 480 / 288;
+  }
+
+  .nf-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    background: rgba(5, 5, 7, 0.74);
+    backdrop-filter: blur(3px);
+  }
+
+  .nf-overlay[hidden] {
+    display: none;
+  }
+
+  .nf-overlay__msg {
+    margin: 0;
+    font-size: 0.86rem;
+    letter-spacing: 0.08em;
+    color: #dce1ea;
+    text-align: center;
+    padding-inline: 1rem;
+  }
+
+  .nf-play-btn {
+    padding: 0.5rem 1.15rem;
+    border-radius: 8px;
+    background: #e2e6ee;
+    color: #050507;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .nf-play-btn:hover {
+    background: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .nf-dpad {
+    margin-top: 0.85rem;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .nf-dpad-mid {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .nf-dir-btn {
+    width: 42px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: #e4e8f0;
+    font-size: 0.95rem;
+  }
+
+  .nf-dir-btn:active {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+    padding-top: 0.25rem;
+  }
+
+  .nf-action-primary {
+    padding: 0.55rem 1.05rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: rgba(216, 221, 230, 0.08);
+    color: #f0f3f8;
+    font-size: 0.88rem;
+    transition: background 0.2s ease;
+  }
+
+  .nf-action-primary:hover {
+    background: rgba(216, 221, 230, 0.16);
+  }
+
+  .nf-action-ghost {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .nf-action-ghost:hover {
+    color: #ffffff;
+  }
+
+  @media (max-width: 720px) {
+    .nf-dpad {
+      display: flex;
+    }
+  }
+</style>
