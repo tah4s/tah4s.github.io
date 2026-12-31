@@ -11,7 +11,7 @@ const projectsEn = ROUTES.en.projects;
 <BaseLayout
   lang="tr"
   title="404 — Taha Yusuf Sarıbaş - Developer"
-  description="404 — Route not found. Play a quick terminal game or return safely."
+  description="404 — Route not found. Play Snake or Minesweeper in the void terminal, or return safely."
 >
   <canvas id="matrix-bg" class="matrix-bg" aria-hidden="true"></canvas>
 
@@ -52,49 +52,112 @@ const projectsEn = ROUTES.en.projects;
             type="text"
             id="nf-cmd-input"
             class="nf-cmd-input"
-            placeholder="help, sudo, whoami, matrix, play, home..."
+            placeholder="help, sudo, whoami, matrix, snake, mayin, home..."
             spellcheck="false"
             aria-label="Terminal command input"
           />
         </form>
       </section>
 
-      <!-- Playable Minimal Monochrome Snake Game -->
-      <section class="nf-game-card" aria-label="404 Mini Snake Game">
-        <div class="nf-game-head">
-          <div>
-            <h1 class="nf-game-title" id="nf-game-title">VOID_RUNNER // SNAKE</h1>
-            <p class="nf-game-sub" id="nf-game-sub">
-              Kaybolmuşken paket topla — Ok tuşları / WASD ile oyna
-            </p>
-          </div>
-          <div class="nf-scores">
-            <div class="nf-score-pill">
-              <span id="nf-score-lbl">SKOR</span>
-              <strong id="nf-score">0</strong>
+      <!-- Dual Retro Arcade Card (Snake + Minesweeper) -->
+      <section class="nf-game-card" aria-label="404 Mini Games">
+        <div class="nf-game-tabs" role="tablist" aria-label="Select mini game">
+          <button
+            type="button"
+            role="tab"
+            class="nf-tab is-active"
+            id="tab-snake"
+            aria-selected="true"
+            aria-controls="panel-snake"
+          >
+            01 // YILAN
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="nf-tab"
+            id="tab-mines"
+            aria-selected="false"
+            aria-controls="panel-mines"
+          >
+            02 // MAYIN TARLASI
+          </button>
+        </div>
+
+        <!-- PANEL 1: SNAKE -->
+        <div id="panel-snake" role="tabpanel" aria-labelledby="tab-snake">
+          <div class="nf-game-head">
+            <div>
+              <h1 class="nf-game-title" id="nf-game-title">VOID_RUNNER // SNAKE</h1>
+              <p class="nf-game-sub" id="nf-game-sub">
+                Kaybolmuşken veri paketi topla — Ok tuşları / WASD ile oyna
+              </p>
             </div>
-            <div class="nf-score-pill">
-              <span id="nf-best-lbl">EN İYİ</span>
-              <strong id="nf-best">0</strong>
+            <div class="nf-scores">
+              <div class="nf-score-pill">
+                <span id="nf-score-lbl">SKOR</span>
+                <strong id="nf-score">0</strong>
+              </div>
+              <div class="nf-score-pill">
+                <span id="nf-best-lbl">EN İYİ</span>
+                <strong id="nf-best">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="nf-board-wrap">
+            <canvas id="snake-canvas" width="480" height="288"></canvas>
+            <div class="nf-overlay" id="nf-overlay">
+              <p class="nf-overlay__msg" id="nf-overlay-msg">HAZIR MISIN?</p>
+              <button type="button" class="nf-play-btn" id="nf-play-btn">Oyunu Başlat</button>
+            </div>
+          </div>
+
+          <div class="nf-dpad" aria-label="Direction Controls">
+            <button type="button" class="nf-dir-btn" data-dir="up" aria-label="Up">↑</button>
+            <div class="nf-dpad-mid">
+              <button type="button" class="nf-dir-btn" data-dir="left" aria-label="Left">←</button>
+              <button type="button" class="nf-dir-btn" data-dir="down" aria-label="Down">↓</button>
+              <button type="button" class="nf-dir-btn" data-dir="right" aria-label="Right">→</button>
             </div>
           </div>
         </div>
 
-        <div class="nf-board-wrap">
-          <canvas id="snake-canvas" width="480" height="288"></canvas>
-          <div class="nf-overlay" id="nf-overlay">
-            <p class="nf-overlay__msg" id="nf-overlay-msg">HAZIR MISIN?</p>
-            <button type="button" class="nf-play-btn" id="nf-play-btn">Oyunu Başlat</button>
+        <!-- PANEL 2: MINESWEEPER -->
+        <div id="panel-mines" role="tabpanel" aria-labelledby="tab-mines" hidden>
+          <div class="nf-game-head">
+            <div>
+              <h2 class="nf-game-title" id="ms-title">NET_SWEEP // MAYIN TARLASI</h2>
+              <p class="nf-game-sub" id="ms-sub">
+                Sol tık aç · Sağ tık (veya Bayrak modu) işaretle · 9×9 / 10 mayın
+              </p>
+            </div>
+            <div class="nf-scores">
+              <div class="nf-score-pill">
+                <span id="ms-mines-lbl">MAYIN</span>
+                <strong id="ms-mines-left">10</strong>
+              </div>
+              <div class="nf-score-pill">
+                <span id="ms-time-lbl">SÜRE</span>
+                <strong id="ms-timer">00:00</strong>
+              </div>
+              <div class="nf-score-pill">
+                <span id="ms-best-lbl">REKOR</span>
+                <strong id="ms-best">--</strong>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <!-- Mobile / Click Controls -->
-        <div class="nf-dpad" aria-label="Direction Controls">
-          <button type="button" class="nf-dir-btn" data-dir="up" aria-label="Up">↑</button>
-          <div class="nf-dpad-mid">
-            <button type="button" class="nf-dir-btn" data-dir="left" aria-label="Left">←</button>
-            <button type="button" class="nf-dir-btn" data-dir="down" aria-label="Down">↓</button>
-            <button type="button" class="nf-dir-btn" data-dir="right" aria-label="Right">→</button>
+          <div class="ms-controls">
+            <button type="button" class="nf-mini-btn" id="ms-flag-mode" aria-pressed="false">
+              ⚑ Bayrak Modu: Kapalı
+            </button>
+            <span class="ms-status" id="ms-status"></span>
+            <button type="button" class="nf-mini-btn" id="ms-reset">Yeni Oyun</button>
+          </div>
+
+          <div class="ms-grid-wrap">
+            <div class="ms-grid" id="ms-grid" role="grid" aria-label="Minesweeper Board"></div>
           </div>
         </div>
       </section>
@@ -134,9 +197,11 @@ const projectsEn = ROUTES.en.projects;
           { cls: "", text: "> merak seviyesi ölçülüyor................... %99.4" },
           { cls: "", text: "> gizli klasör aranıyor (/root/secrets)...... [ERİŞİM REDDEDİLDİ]" },
           { cls: "is-bright", text: "> şaka şaka, rahat ol — hiçbir şeyi bozmadın :)" },
-          { cls: "is-muted", text: "> boşluktayken aşağıdaki yılan oyununda rekor kırabilir veya 'help' yazabilirsin." }
+          { cls: "is-muted", text: "> boşluktayken Yılan veya Mayın Tarlası oynayabilir ya da 'help' yazabilirsin." }
         ],
-        placeholder: "komut yaz: help, sudo, whoami, matrix, play, home...",
+        placeholder: "komut yaz: help, sudo, whoami, matrix, snake, mayin, home...",
+        tabSnake: "01 // YILAN",
+        tabMines: "02 // MAYIN TARLASI",
         gameSub: "Kaybolmuşken veri paketi topla — Ok tuşları / WASD ile oyna",
         scoreLbl: "SKOR",
         bestLbl: "EN İYİ",
@@ -144,10 +209,20 @@ const projectsEn = ROUTES.en.projects;
         gameOverMsg: (s: number) => `SİNYAL KOPTU · SKOR: ${s}`,
         startBtn: "Oyunu Başlat",
         retryBtn: "Tekrar Oyna",
+        msTitle: "NET_SWEEP // MAYIN TARLASI",
+        msSub: "Sol tık aç · Sağ tık (veya Bayrak modu) işaretle · 9×9 / 10 mayın",
+        msMinesLbl: "MAYIN",
+        msTimeLbl: "SÜRE",
+        msBestLbl: "REKOR",
+        msFlagOn: "⚑ Bayrak Modu: Açık",
+        msFlagOff: "⚑ Bayrak Modu: Kapalı",
+        msReset: "Yeni Oyun",
+        msWon: (sec: number) => `TEMİZLENDİ! (${sec}s)`,
+        msLost: "MAYINA BASTIN — TEKRAR DENE",
         homeBtn: "← Ana Sayfaya Dön",
         projectsBtn: "Projeleri İncele →",
         cmds: {
-          help: "komutlar: help · whoami · sudo · ls · matrix · play · clear · home",
+          help: "komutlar: help · whoami · sudo · ls · matrix · snake · mayin · clear · home",
           whoami: "guest@poinesari — yüksek meraklı geliştirici ziyaretçisi",
           sudo: "güzel deneme :) olay Taha'nın loglarına kaydedildi.",
           ls: "ana-sayfa/  yaklasim/  projeler/  deneyim/  yetenekler/  hakkimda/  [404-void]",
@@ -161,9 +236,11 @@ const projectsEn = ROUTES.en.projects;
           { cls: "", text: "> measuring curiosity level.................. 99.4%" },
           { cls: "", text: "> scanning /root/secrets..................... [ACCESS DENIED]" },
           { cls: "is-bright", text: "> relax, just kidding — you didn't break anything :)" },
-          { cls: "is-muted", text: "> while stuck in the void, beat the Snake high score or type 'help'." }
+          { cls: "is-muted", text: "> while stuck in the void, play Snake or Minesweeper, or type 'help'." }
         ],
-        placeholder: "type command: help, sudo, whoami, matrix, play, home...",
+        placeholder: "type command: help, sudo, whoami, matrix, snake, mines, home...",
+        tabSnake: "01 // SNAKE",
+        tabMines: "02 // MINESWEEPER",
         gameSub: "Collect data packets while lost — use Arrow Keys / WASD",
         scoreLbl: "SCORE",
         bestLbl: "BEST",
@@ -171,10 +248,20 @@ const projectsEn = ROUTES.en.projects;
         gameOverMsg: (s: number) => `SIGNAL LOST · SCORE: ${s}`,
         startBtn: "Start Game",
         retryBtn: "Play Again",
+        msTitle: "NET_SWEEP // MINESWEEPER",
+        msSub: "Left-click reveal · Right-click (or Flag mode) mark · 9×9 / 10 mines",
+        msMinesLbl: "MINES",
+        msTimeLbl: "TIME",
+        msBestLbl: "BEST",
+        msFlagOn: "⚑ Flag Mode: On",
+        msFlagOff: "⚑ Flag Mode: Off",
+        msReset: "New Game",
+        msWon: (sec: number) => `SECTOR CLEARED! (${sec}s)`,
+        msLost: "MINE TRIGGERED — TRY AGAIN",
         homeBtn: "← Back to Home",
         projectsBtn: "View Projects →",
         cmds: {
-          help: "commands: help · whoami · sudo · ls · matrix · play · clear · home",
+          help: "commands: help · whoami · sudo · ls · matrix · snake · mines · clear · home",
           whoami: "guest@poinesari — curious developer exploring off-map routes",
           sudo: "nice try :) incident playfully logged for Taha.",
           ls: "home/  approach/  projects/  experience/  skills/  about/  [404-void]",
@@ -184,6 +271,7 @@ const projectsEn = ROUTES.en.projects;
     } as const;
 
     let lang: "tr" | "en" = window.location.pathname.startsWith("/en") ? "en" : "tr";
+    let activeTab: "snake" | "mines" = "snake";
     let traceTimers: number[] = [];
 
     const pathEl = document.getElementById("nf-path");
@@ -192,8 +280,18 @@ const projectsEn = ROUTES.en.projects;
     const formEl = document.getElementById("nf-cmd-form");
     const matrixToggleBtn = document.getElementById("nf-matrix-toggle");
 
+    const tabSnake = document.getElementById("tab-snake");
+    const tabMines = document.getElementById("tab-mines");
+    const panelSnake = document.getElementById("panel-snake");
+    const panelMines = document.getElementById("panel-mines");
+
     const visitedPath = window.location.pathname || "/404";
     if (pathEl) pathEl.textContent = visitedPath;
+
+    function setT(id: string, val: string) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
 
     function appendLog(text: string, cls = "") {
       if (!logEl) return;
@@ -218,48 +316,22 @@ const projectsEn = ROUTES.en.projects;
       });
     }
 
-    function applyLang(next: "tr" | "en") {
-      lang = next;
-      const c = COPY[lang];
-      document.documentElement.lang = lang;
-
-      document.getElementById("nf-lang-tr")?.classList.toggle("is-active", lang === "tr");
-      document.getElementById("nf-lang-en")?.classList.toggle("is-active", lang === "en");
-
-      if (inputEl) inputEl.placeholder = c.placeholder;
-      const setT = (id: string, v: string) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = v;
-      };
-      setT("nf-game-sub", c.gameSub);
-      setT("nf-score-lbl", c.scoreLbl);
-      setT("nf-best-lbl", c.bestLbl);
-
-      const homeLink = document.getElementById("nf-home-link") as HTMLAnchorElement | null;
-      const projLink = document.getElementById("nf-projects-link") as HTMLAnchorElement | null;
-      const brandLink = document.getElementById("nf-brand") as HTMLAnchorElement | null;
-      if (homeLink) {
-        homeLink.href = lang === "tr" ? routes.homeTr : routes.homeEn;
-        homeLink.textContent = c.homeBtn;
+    function switchTab(next: "snake" | "mines") {
+      activeTab = next;
+      const isSnake = next === "snake";
+      tabSnake?.classList.toggle("is-active", isSnake);
+      tabMines?.classList.toggle("is-active", !isSnake);
+      tabSnake?.setAttribute("aria-selected", String(isSnake));
+      tabMines?.setAttribute("aria-selected", String(!isSnake));
+      if (panelSnake) panelSnake.hidden = !isSnake;
+      if (panelMines) panelMines.hidden = isSnake;
+      if (!isSnake && gameRunning) {
+        pauseSnake();
       }
-      if (projLink) {
-        projLink.href = lang === "tr" ? routes.projectsTr : routes.projectsEn;
-        projLink.textContent = c.projectsBtn;
-      }
-      if (brandLink) {
-        brandLink.href = lang === "tr" ? routes.homeTr : routes.homeEn;
-      }
-
-      if (!gameRunning) {
-        setT("nf-overlay-msg", hasPlayed ? c.gameOverMsg(score) : c.readyMsg);
-        setT("nf-play-btn", hasPlayed ? c.retryBtn : c.startBtn);
-      }
-
-      runTraceAnimation();
     }
 
-    document.getElementById("nf-lang-tr")?.addEventListener("click", () => applyLang("tr"));
-    document.getElementById("nf-lang-en")?.addEventListener("click", () => applyLang("en"));
+    tabSnake?.addEventListener("click", () => switchTab("snake"));
+    tabMines?.addEventListener("click", () => switchTab("mines"));
 
     // Monochrome Matrix Rain Background Toggle
     let matrixOn = false;
@@ -314,7 +386,9 @@ const projectsEn = ROUTES.en.projects;
       if (matrixOn) resizeMatrix();
     });
 
-    // Snake Mini-Game
+    // =========================================================================
+    // GAME 1: SNAKE
+    // =========================================================================
     const canvas = document.getElementById("snake-canvas") as HTMLCanvasElement | null;
     const ctx = canvas?.getContext("2d") || null;
     const overlay = document.getElementById("nf-overlay");
@@ -324,8 +398,8 @@ const projectsEn = ROUTES.en.projects;
     const bestEl = document.getElementById("nf-best");
 
     const CELL = 16;
-    const COLS = 30; // 480 / 16
-    const ROWS = 18; // 288 / 16
+    const COLS = 30;
+    const ROWS = 18;
     const BEST_KEY = "poinesari_404_snake_best";
 
     let bestScore = 0;
@@ -345,6 +419,19 @@ const projectsEn = ROUTES.en.projects;
     let hasPlayed = false;
     let loopTimer: number | null = null;
 
+    function pauseSnake() {
+      gameRunning = false;
+      if (loopTimer !== null) {
+        window.clearInterval(loopTimer);
+        loopTimer = null;
+      }
+      if (overlay && overlayMsg && playBtn) {
+        overlayMsg.textContent = COPY[lang].readyMsg;
+        playBtn.textContent = COPY[lang].startBtn;
+        overlay.hidden = false;
+      }
+    }
+
     function spawnFood() {
       let fx = 0;
       let fy = 0;
@@ -362,7 +449,6 @@ const projectsEn = ROUTES.en.projects;
       ctx.fillStyle = "#06070a";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Subtle grid dots
       ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
       for (let x = 0; x < COLS; x++) {
         for (let y = 0; y < ROWS; y++) {
@@ -370,13 +456,11 @@ const projectsEn = ROUTES.en.projects;
         }
       }
 
-      // Food node (glowing silver-white)
       ctx.fillStyle = "rgba(232, 236, 244, 0.2)";
       ctx.fillRect(food.x * CELL + 1, food.y * CELL + 1, CELL - 2, CELL - 2);
       ctx.fillStyle = "#f4f6fa";
       ctx.fillRect(food.x * CELL + 4, food.y * CELL + 4, CELL - 8, CELL - 8);
 
-      // Snake segments
       snake.forEach((seg, idx) => {
         const isHead = idx === 0;
         const fade = Math.max(0.32, 1 - idx / Math.max(12, snake.length + 4));
@@ -472,7 +556,7 @@ const projectsEn = ROUTES.en.projects;
     });
 
     window.addEventListener("keydown", (e) => {
-      if (document.activeElement === inputEl) return;
+      if (document.activeElement === inputEl || activeTab !== "snake") return;
       const k = e.key.toLowerCase();
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
         e.preventDefault();
@@ -487,7 +571,309 @@ const projectsEn = ROUTES.en.projects;
       else if (k === "arrowright" || k === "d") setDirection("right");
     });
 
-    // Mini Terminal Command Handler
+    // =========================================================================
+    // GAME 2: MINESWEEPER (9x9, 10 mines, guaranteed safe first click)
+    // =========================================================================
+    const MS_SIZE = 9;
+    const MS_MINES = 10;
+    const MS_BEST_KEY = "poinesari_404_mines_best_sec";
+
+    interface MsCell {
+      mine: boolean;
+      revealed: boolean;
+      flagged: boolean;
+      adj: number;
+      exploded?: boolean;
+    }
+
+    const msGridEl = document.getElementById("ms-grid");
+    const msMinesLeftEl = document.getElementById("ms-mines-left");
+    const msTimerEl = document.getElementById("ms-timer");
+    const msBestEl = document.getElementById("ms-best");
+    const msStatusEl = document.getElementById("ms-status");
+    const msFlagBtn = document.getElementById("ms-flag-mode");
+    const msResetBtn = document.getElementById("ms-reset");
+
+    let msBoard: MsCell[][] = [];
+    let msInitialized = false;
+    let msState: "idle" | "playing" | "won" | "lost" = "idle";
+    let msFlagMode = false;
+    let msSeconds = 0;
+    let msInterval: number | null = null;
+    let msBestSec: number | null = null;
+
+    try {
+      const saved = localStorage.getItem(MS_BEST_KEY);
+      if (saved) msBestSec = Number(saved);
+    } catch {
+      msBestSec = null;
+    }
+
+    function formatClock(sec: number): string {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateMsHeader() {
+      const flaggedCount = msBoard.flat().filter((c) => c.flagged).length;
+      if (msMinesLeftEl) msMinesLeftEl.textContent = String(MS_MINES - flaggedCount);
+      if (msTimerEl) msTimerEl.textContent = formatClock(msSeconds);
+      if (msBestEl) msBestEl.textContent = msBestSec !== null ? `${msBestSec}s` : "--";
+      if (msFlagBtn) {
+        msFlagBtn.textContent = msFlagMode ? COPY[lang].msFlagOn : COPY[lang].msFlagOff;
+        msFlagBtn.classList.toggle("is-active", msFlagMode);
+        msFlagBtn.setAttribute("aria-pressed", String(msFlagMode));
+      }
+      if (msStatusEl) {
+        if (msState === "won") msStatusEl.textContent = COPY[lang].msWon(msSeconds);
+        else if (msState === "lost") msStatusEl.textContent = COPY[lang].msLost;
+        else msStatusEl.textContent = "";
+      }
+    }
+
+    function stopMsTimer() {
+      if (msInterval !== null) {
+        window.clearInterval(msInterval);
+        msInterval = null;
+      }
+    }
+
+    function neighbors(r: number, c: number): [number, number][] {
+      const res: [number, number][] = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < MS_SIZE && nc >= 0 && nc < MS_SIZE) {
+            res.push([nr, nc]);
+          }
+        }
+      }
+      return res;
+    }
+
+    function placeMines(safeR: number, safeC: number) {
+      const safeSet = new Set<string>([`${safeR},${safeC}`]);
+      neighbors(safeR, safeC).forEach(([nr, nc]) => safeSet.add(`${nr},${nc}`));
+
+      const candidates: [number, number][] = [];
+      for (let r = 0; r < MS_SIZE; r++) {
+        for (let c = 0; c < MS_SIZE; c++) {
+          if (!safeSet.has(`${r},${c}`)) candidates.push([r, c]);
+        }
+      }
+
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+
+      candidates.slice(0, MS_MINES).forEach(([r, c]) => {
+        msBoard[r][c].mine = true;
+      });
+
+      for (let r = 0; r < MS_SIZE; r++) {
+        for (let c = 0; c < MS_SIZE; c++) {
+          if (!msBoard[r][c].mine) {
+            msBoard[r][c].adj = neighbors(r, c).filter(([nr, nc]) => msBoard[nr][nc].mine).length;
+          }
+        }
+      }
+
+      msInitialized = true;
+      msState = "playing";
+      stopMsTimer();
+      msInterval = window.setInterval(() => {
+        msSeconds++;
+        if (msTimerEl) msTimerEl.textContent = formatClock(msSeconds);
+      }, 1000);
+    }
+
+    function revealCell(r: number, c: number) {
+      if (msState === "won" || msState === "lost") return;
+      const cell = msBoard[r][c];
+      if (cell.revealed || cell.flagged) return;
+
+      if (!msInitialized) {
+        placeMines(r, c);
+      }
+
+      if (cell.mine) {
+        cell.revealed = true;
+        cell.exploded = true;
+        msState = "lost";
+        stopMsTimer();
+        msBoard.flat().forEach((x) => {
+          if (x.mine) x.revealed = true;
+        });
+        renderMsBoard();
+        updateMsHeader();
+        return;
+      }
+
+      // BFS flood-fill for 0-adjacent cells
+      const queue: [number, number][] = [[r, c]];
+      while (queue.length > 0) {
+        const [cr, cc] = queue.shift()!;
+        const cur = msBoard[cr][cc];
+        if (cur.revealed || cur.flagged) continue;
+        cur.revealed = true;
+        if (cur.adj === 0) {
+          neighbors(cr, cc).forEach(([nr, nc]) => {
+            if (!msBoard[nr][nc].revealed && !msBoard[nr][nc].mine) {
+              queue.push([nr, nc]);
+            }
+          });
+        }
+      }
+
+      // Check win
+      const unrevealedSafe = msBoard.flat().filter((x) => !x.mine && !x.revealed).length;
+      if (unrevealedSafe === 0) {
+        msState = "won";
+        stopMsTimer();
+        msBoard.flat().forEach((x) => {
+          if (x.mine) x.flagged = true;
+        });
+        if (msBestSec === null || msSeconds < msBestSec) {
+          msBestSec = msSeconds;
+          try {
+            localStorage.setItem(MS_BEST_KEY, String(msBestSec));
+          } catch {
+            // ignore
+          }
+        }
+      }
+
+      renderMsBoard();
+      updateMsHeader();
+    }
+
+    function toggleFlag(r: number, c: number) {
+      if (msState === "won" || msState === "lost") return;
+      const cell = msBoard[r][c];
+      if (cell.revealed) return;
+      cell.flagged = !cell.flagged;
+      renderMsBoard();
+      updateMsHeader();
+    }
+
+    function renderMsBoard() {
+      if (!msGridEl) return;
+      msGridEl.innerHTML = "";
+      for (let r = 0; r < MS_SIZE; r++) {
+        for (let c = 0; c < MS_SIZE; c++) {
+          const cell = msBoard[r][c];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ms-cell";
+
+          if (cell.revealed) {
+            btn.classList.add("is-open");
+            if (cell.mine) {
+              btn.classList.add("is-mine");
+              if (cell.exploded) btn.classList.add("is-boom");
+              btn.textContent = "✦";
+            } else if (cell.adj > 0) {
+              btn.textContent = String(cell.adj);
+              btn.dataset.num = String(cell.adj);
+            }
+          } else if (cell.flagged) {
+            btn.classList.add("is-flag");
+            btn.textContent = "⚑";
+          }
+
+          btn.addEventListener("click", () => {
+            if (msFlagMode) toggleFlag(r, c);
+            else revealCell(r, c);
+          });
+          btn.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            toggleFlag(r, c);
+          });
+
+          msGridEl.appendChild(btn);
+        }
+      }
+    }
+
+    function resetMinesweeper() {
+      stopMsTimer();
+      msInitialized = false;
+      msState = "idle";
+      msSeconds = 0;
+      msBoard = Array.from({ length: MS_SIZE }, () =>
+        Array.from({ length: MS_SIZE }, () => ({
+          mine: false,
+          revealed: false,
+          flagged: false,
+          adj: 0
+        }))
+      );
+      renderMsBoard();
+      updateMsHeader();
+    }
+
+    msFlagBtn?.addEventListener("click", () => {
+      msFlagMode = !msFlagMode;
+      updateMsHeader();
+    });
+    msResetBtn?.addEventListener("click", resetMinesweeper);
+
+    // =========================================================================
+    // LANGUAGE + TERMINAL COMMANDS
+    // =========================================================================
+    function applyLang(next: "tr" | "en") {
+      lang = next;
+      const c = COPY[lang];
+      document.documentElement.lang = lang;
+
+      document.getElementById("nf-lang-tr")?.classList.toggle("is-active", lang === "tr");
+      document.getElementById("nf-lang-en")?.classList.toggle("is-active", lang === "en");
+
+      if (inputEl) inputEl.placeholder = c.placeholder;
+      setT("tab-snake", c.tabSnake);
+      setT("tab-mines", c.tabMines);
+      setT("nf-game-sub", c.gameSub);
+      setT("nf-score-lbl", c.scoreLbl);
+      setT("nf-best-lbl", c.bestLbl);
+
+      setT("ms-title", c.msTitle);
+      setT("ms-sub", c.msSub);
+      setT("ms-mines-lbl", c.msMinesLbl);
+      setT("ms-time-lbl", c.msTimeLbl);
+      setT("ms-best-lbl", c.msBestLbl);
+      setT("ms-reset", c.msReset);
+
+      const homeLink = document.getElementById("nf-home-link") as HTMLAnchorElement | null;
+      const projLink = document.getElementById("nf-projects-link") as HTMLAnchorElement | null;
+      const brandLink = document.getElementById("nf-brand") as HTMLAnchorElement | null;
+      if (homeLink) {
+        homeLink.href = lang === "tr" ? routes.homeTr : routes.homeEn;
+        homeLink.textContent = c.homeBtn;
+      }
+      if (projLink) {
+        projLink.href = lang === "tr" ? routes.projectsTr : routes.projectsEn;
+        projLink.textContent = c.projectsBtn;
+      }
+      if (brandLink) {
+        brandLink.href = lang === "tr" ? routes.homeTr : routes.homeEn;
+      }
+
+      if (!gameRunning) {
+        setT("nf-overlay-msg", hasPlayed ? c.gameOverMsg(score) : c.readyMsg);
+        setT("nf-play-btn", hasPlayed ? c.retryBtn : c.startBtn);
+      }
+
+      updateMsHeader();
+      runTraceAnimation();
+    }
+
+    document.getElementById("nf-lang-tr")?.addEventListener("click", () => applyLang("tr"));
+    document.getElementById("nf-lang-en")?.addEventListener("click", () => applyLang("en"));
+
     formEl?.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!inputEl) return;
@@ -505,10 +891,22 @@ const projectsEn = ROUTES.en.projects;
       else if (cmd === "matrix") {
         toggleMatrix();
         appendLog(`matrix rain -> ${matrixOn ? "ON" : "OFF"}`, "is-bright");
-      } else if (cmd === "play" || cmd === "snake") {
+      } else if (cmd === "play" || cmd === "snake" || cmd === "play snake" || cmd === "yilan") {
         inputEl.blur();
+        switchTab("snake");
         startGame();
         appendLog("launching VOID_RUNNER // SNAKE...", "is-bright");
+      } else if (
+        cmd === "mines" ||
+        cmd === "minesweeper" ||
+        cmd === "play mines" ||
+        cmd === "mayin" ||
+        cmd === "mayın"
+      ) {
+        inputEl.blur();
+        switchTab("mines");
+        resetMinesweeper();
+        appendLog("launching NET_SWEEP // MINESWEEPER...", "is-bright");
       } else if (cmd === "clear") {
         if (logEl) logEl.innerHTML = "";
       } else if (cmd === "home" || cmd === "cd /" || cmd === "exit") {
@@ -525,6 +923,7 @@ const projectsEn = ROUTES.en.projects;
       { x: 8, y: 9 }
     ];
     drawBoard();
+    resetMinesweeper();
     applyLang(lang);
   </script>
 </BaseLayout>
@@ -613,22 +1012,24 @@ const projectsEn = ROUTES.en.projects;
 
   .nf-mini-btn {
     font-size: 0.74rem;
-    padding: 0.18rem 0.52rem;
+    padding: 0.24rem 0.6rem;
     border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--text-muted);
-    transition: border-color 0.2s ease, color 0.2s ease;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
   }
 
-  .nf-mini-btn:hover {
+  .nf-mini-btn:hover,
+  .nf-mini-btn.is-active {
     border-color: var(--border-strong);
     color: #f2f4f8;
+    background: rgba(255, 255, 255, 0.07);
   }
 
   .nf-log {
     padding: 0.95rem 1rem;
-    min-height: 152px;
-    max-height: 210px;
+    min-height: 150px;
+    max-height: 205px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -682,12 +1083,40 @@ const projectsEn = ROUTES.en.projects;
     color: var(--text-soft);
   }
 
-  /* Snake Game Card */
+  /* Dual Game Card */
   .nf-game-card {
     padding: 1.25rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border);
     background: rgba(10, 11, 15, 0.86);
+  }
+
+  .nf-game-tabs {
+    display: flex;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nf-tab {
+    padding: 0.36rem 0.78rem;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .nf-tab:hover {
+    color: #e4e8f0;
+  }
+
+  .nf-tab.is-active {
+    color: #f4f6fa;
+    border-color: var(--border-strong);
+    background: rgba(216, 221, 230, 0.08);
   }
 
   .nf-game-head {
@@ -715,26 +1144,28 @@ const projectsEn = ROUTES.en.projects;
 
   .nf-scores {
     display: flex;
-    gap: 0.55rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
   }
 
   .nf-score-pill {
-    padding: 0.32rem 0.68rem;
+    padding: 0.3rem 0.65rem;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.02);
     display: flex;
     align-items: baseline;
-    gap: 0.45rem;
-    font-size: 0.74rem;
+    gap: 0.42rem;
+    font-size: 0.72rem;
     color: var(--text-soft);
   }
 
   .nf-score-pill strong {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     color: #f0f3f8;
   }
 
+  /* Snake */
   .nf-board-wrap {
     position: relative;
     width: 100%;
@@ -817,6 +1248,89 @@ const projectsEn = ROUTES.en.projects;
   .nf-dir-btn:active {
     background: rgba(255, 255, 255, 0.12);
   }
+
+  /* Minesweeper */
+  .ms-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.95rem;
+  }
+
+  .ms-status {
+    font-size: 0.82rem;
+    font-style: italic;
+    color: #eef1f6;
+  }
+
+  .ms-grid-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #06070a;
+  }
+
+  .ms-grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 5px;
+    width: min(100%, 380px);
+  }
+
+  :global(.ms-cell) {
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.055);
+    color: #e8ecf3;
+    font-size: 0.96rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  :global(.ms-cell:hover:not(.is-open)) {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(216, 221, 230, 0.28);
+  }
+
+  :global(.ms-cell.is-open) {
+    background: rgba(255, 255, 255, 0.015);
+    border-color: rgba(255, 255, 255, 0.045);
+    cursor: default;
+  }
+
+  :global(.ms-cell.is-flag) {
+    color: #f4f6fa;
+    border-color: rgba(216, 221, 230, 0.28);
+    background: rgba(216, 221, 230, 0.1);
+  }
+
+  :global(.ms-cell.is-mine) {
+    color: #e6b8b8;
+    background: rgba(230, 150, 150, 0.12);
+    border-color: rgba(230, 150, 150, 0.28);
+  }
+
+  :global(.ms-cell.is-boom) {
+    color: #ffffff;
+    background: rgba(220, 100, 100, 0.34);
+    border-color: rgba(240, 130, 130, 0.55);
+  }
+
+  :global(.ms-cell[data-num="1"]) { color: #c7d1e0; }
+  :global(.ms-cell[data-num="2"]) { color: #9fc2b8; }
+  :global(.ms-cell[data-num="3"]) { color: #deb4b4; }
+  :global(.ms-cell[data-num="4"]) { color: #b5b8e3; }
+  :global(.ms-cell[data-num="5"]) { color: #dfc2a0; }
+  :global(.ms-cell[data-num="6"]) { color: #9ec8cc; }
+  :global(.ms-cell[data-num="7"]) { color: #eceff5; }
+  :global(.ms-cell[data-num="8"]) { color: #8c94a3; }
 
   .nf-actions {
     display: flex;
