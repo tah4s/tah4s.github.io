@@ -196,17 +196,57 @@ const projectsEn = ROUTES.en.projects;
       ? JSON.parse(routesEl.textContent)
       : { homeTr: "/", projectsTr: "/projeler", homeEn: "/en", projectsEn: "/en/projects" };
 
+    interface ClientDiag {
+      ip: string;
+      runtime: string;
+      display: string;
+      tz: string;
+    }
+
+    function detectRuntime(): string {
+      const ua = navigator.userAgent || "";
+      let os = "Unknown OS";
+      if (/Windows/i.test(ua)) os = "Windows";
+      else if (/Mac OS X|Macintosh/i.test(ua)) os = /iPhone|iPad/i.test(ua) ? "iOS" : "macOS";
+      else if (/Android/i.test(ua)) os = "Android";
+      else if (/Linux/i.test(ua)) os = "Linux";
+
+      let browser = "Browser";
+      if (/Edg\//i.test(ua)) browser = "Edge";
+      else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+      else if (/Firefox\//i.test(ua)) browser = "Firefox";
+      else if (/Chrome\//i.test(ua)) browser = "Chrome";
+      else if (/Safari\//i.test(ua)) browser = "Safari";
+
+      const locale = navigator.language || "unknown";
+      return `${os} · ${browser} · ${locale}`;
+    }
+
+    const diag: ClientDiag = {
+      ip: "...",
+      runtime: detectRuntime(),
+      display: `${window.screen.width}x${window.screen.height} @ ${(window.devicePixelRatio || 1).toFixed(2).replace(/\.00$/, "")}x`,
+      tz: (() => {
+        try {
+          return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        } catch {
+          return "UTC";
+        }
+      })()
+    };
+
     const COPY = {
       tr: {
-        trace: (path: string) => [
-          { cls: "is-warn", text: `[!] UYARI: Yetkisiz rota taraması tespit edildi -> ${path}` },
-          { cls: "", text: "> ziyaretçi oturumu izleniyor................ [TAMAM]" },
-          { cls: "", text: "> merak seviyesi ölçülüyor................... %99.4" },
-          { cls: "", text: "> gizli klasör aranıyor (/root/secrets)...... [ERİŞİM REDDEDİLDİ]" },
-          { cls: "is-bright", text: "> şaka şaka, rahat ol — hiçbir şeyi bozmadın :)" },
-          { cls: "is-muted", text: "> boşluktayken Yılan, Mayın Tarlası, Purble Place veya Solitaire oynayabilirsin." }
+        trace: (path: string, d: ClientDiag) => [
+          { cls: "is-warn", text: `[404] ROUTE_NOT_FOUND :: ${path}` },
+          { cls: "", text: "> oturum_tanilama baslatildi................. [OK]" },
+          { cls: "is-bright", text: `> istemci_ip   : ${d.ip}  (yerel gorunum)` },
+          { cls: "", text: `> sistem       : ${d.runtime}` },
+          { cls: "", text: `> ekran        : ${d.display} · ${d.tz}` },
+          { cls: "is-muted", text: "> durum        : eslesen sayfa yok — asagidaki oyunlari dene veya 'help' yaz." }
         ],
-        placeholder: "help, sudo, matrix, snake, mayin, purble, solitaire, spider, freecell...",
+        ipFallback: "gizli / engellendi",
+        placeholder: "help, sysinfo, matrix, snake, mayin, purble, solitaire, spider, freecell...",
         tabSnake: "01 // YILAN",
         tabMines: "02 // MAYIN TARLASI",
         tabPurble: "03 // PURBLE PLACE",
@@ -231,23 +271,24 @@ const projectsEn = ROUTES.en.projects;
         homeBtn: "← Ana Sayfaya Dön",
         projectsBtn: "Projeleri İncele →",
         cmds: {
-          help: "komutlar: help · whoami · sudo · ls · matrix · snake · mayin · purble · solitaire · spider · freecell · home",
-          whoami: "guest@poinesari — yüksek meraklı geliştirici ziyaretçisi",
-          sudo: "güzel deneme :) olay Taha'nın loglarına kaydedildi.",
+          help: "komutlar: help · sysinfo · whoami · ls · matrix · snake · mayin · purble · solitaire · spider · freecell · home",
+          whoami: (d: ClientDiag) => `visitor@${d.ip} (${d.runtime})`,
+          sudo: "permission denied: root erişimi kapalı.",
           ls: "ana-sayfa/  yaklasim/  projeler/  deneyim/  yetenekler/  hakkimda/  [win7-arcade]",
           unknown: (c: string) => `komut bulunamadı: '${c}' ('help' yaz)`
         }
       },
       en: {
-        trace: (path: string) => [
-          { cls: "is-warn", text: `[!] ALERT: Unmapped route probe detected -> ${path}` },
-          { cls: "", text: "> tracing visitor session.................... [OK]" },
-          { cls: "", text: "> measuring curiosity level.................. 99.4%" },
-          { cls: "", text: "> scanning /root/secrets..................... [ACCESS DENIED]" },
-          { cls: "is-bright", text: "> relax, just kidding — you didn't break anything :)" },
-          { cls: "is-muted", text: "> while stuck in the void, play Snake, Minesweeper, Purble Place, or Solitaire." }
+        trace: (path: string, d: ClientDiag) => [
+          { cls: "is-warn", text: `[404] ROUTE_NOT_FOUND :: ${path}` },
+          { cls: "", text: "> session_diagnostics initialized............ [OK]" },
+          { cls: "is-bright", text: `> client_ip    : ${d.ip}  (local view)` },
+          { cls: "", text: `> runtime      : ${d.runtime}` },
+          { cls: "", text: `> display      : ${d.display} · ${d.tz}` },
+          { cls: "is-muted", text: "> status       : unmapped route — play a mini-game below or type 'help'." }
         ],
-        placeholder: "help, sudo, matrix, snake, mines, purble, solitaire, spider, freecell...",
+        ipFallback: "masked / blocked",
+        placeholder: "help, sysinfo, matrix, snake, mines, purble, solitaire, spider, freecell...",
         tabSnake: "01 // SNAKE",
         tabMines: "02 // MINESWEEPER",
         tabPurble: "03 // PURBLE PLACE",
@@ -272,9 +313,9 @@ const projectsEn = ROUTES.en.projects;
         homeBtn: "← Back to Home",
         projectsBtn: "View Projects →",
         cmds: {
-          help: "commands: help · whoami · sudo · ls · matrix · snake · mines · purble · solitaire · spider · freecell · home",
-          whoami: "guest@poinesari — curious developer exploring off-map routes",
-          sudo: "nice try :) incident playfully logged for Taha.",
+          help: "commands: help · sysinfo · whoami · ls · matrix · snake · mines · purble · solitaire · spider · freecell · home",
+          whoami: (d: ClientDiag) => `visitor@${d.ip} (${d.runtime})`,
+          sudo: "permission denied: root access disabled.",
           ls: "home/  approach/  projects/  experience/  skills/  about/  [win7-arcade]",
           unknown: (c: string) => `command not found: '${c}' (type 'help')`
         }
@@ -321,18 +362,43 @@ const projectsEn = ROUTES.en.projects;
       logEl.scrollTop = logEl.scrollHeight;
     }
 
+    let ipLineEl: HTMLElement | null = null;
+
     function runTraceAnimation() {
       traceTimers.forEach((id) => window.clearTimeout(id));
       traceTimers = [];
       if (!logEl) return;
       logEl.innerHTML = "";
-      const lines = COPY[lang].trace(visitedPath);
+      ipLineEl = null;
+      const lines = COPY[lang].trace(visitedPath, diag);
       lines.forEach((item, idx) => {
         const id = window.setTimeout(() => {
-          appendLog(item.text, item.cls);
-        }, idx * 300);
+          const line = document.createElement("div");
+          line.className = `nf-log-line ${item.cls}`.trim();
+          line.textContent = item.text;
+          if (idx === 2) ipLineEl = line;
+          logEl.appendChild(line);
+          logEl.scrollTop = logEl.scrollHeight;
+        }, idx * 280);
         traceTimers.push(id);
       });
+    }
+
+    async function fetchLocalIpDisplay() {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+        const json = (await res.json()) as { ip?: string };
+        diag.ip = json.ip || COPY[lang].ipFallback;
+      } catch {
+        diag.ip = COPY[lang].ipFallback;
+      } finally {
+        window.clearTimeout(timer);
+      }
+      if (ipLineEl) {
+        ipLineEl.textContent = COPY[lang].trace(visitedPath, diag)[2].text;
+      }
     }
 
     function switchTab(next: TabKey) {
@@ -898,8 +964,10 @@ const projectsEn = ROUTES.en.projects;
       const cmd = raw.toLowerCase();
       const cmds = COPY[lang].cmds;
       if (cmd === "help") appendLog(cmds.help, "is-bright");
-      else if (cmd === "whoami") appendLog(cmds.whoami);
-      else if (cmd.startsWith("sudo")) appendLog(cmds.sudo, "is-warn");
+      else if (cmd === "whoami") appendLog(cmds.whoami(diag));
+      else if (cmd === "sysinfo" || cmd === "ip") {
+        appendLog(`ip: ${diag.ip} · ${diag.runtime} · ${diag.display} · ${diag.tz}`, "is-bright");
+      } else if (cmd.startsWith("sudo")) appendLog(cmds.sudo, "is-warn");
       else if (cmd === "ls") appendLog(cmds.ls);
       else if (cmd === "matrix") {
         toggleMatrix();
@@ -961,6 +1029,7 @@ const projectsEn = ROUTES.en.projects;
     drawBoard();
     resetMinesweeper();
     applyLang(lang);
+    fetchLocalIpDisplay();
   </script>
 </BaseLayout>
 
